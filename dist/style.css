@@ -8078,3 +8078,31 @@ button > svg.sym34-head {
 .search35-list .simple-item small {
   overflow-wrap: anywhere;
 }
+/* Version 36: Fernseher-Modus – deutliche Markierung für die Bedienung mit der Fernbedienung */
+html.tv35 :focus {
+  outline: none;
+}
+html.tv35 :focus-visible,
+html.tv35 button:focus,
+html.tv35 [tabindex]:focus,
+html.tv35 select:focus,
+html.tv35 input:focus,
+html.tv35 a:focus {
+  outline: 4px solid #f4c24d !important;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 9px rgba(244, 194, 77, 0.28) !important;
+  position: relative;
+  z-index: 2;
+}
+html.tv35 .simple-item:focus,
+html.tv35 .nav button:focus,
+html.tv35 .option:focus {
+  transform: scale(1.02);
+  transition: transform 0.12s ease;
+}
+html.tv35 .modal-overlay {
+  overscroll-behavior: contain;
+}
+html.tv35 body {
+  cursor: default;
+}
