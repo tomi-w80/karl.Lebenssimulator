@@ -5,7 +5,7 @@ André Ourednik und Mitwirkende, https://github.com/aourednik/historical-basemap
 Lizenz: GNU General Public License, Version 3 (Text unten).
 
 Für den Lebensmanager zugeschnitten (Mitteleuropa), vereinfacht und in Bildkoordinaten umgerechnet mit
-werkzeuge/karten-bauen.py im Repository https://github.com/tomi-w80/Lebenssimulator.
+werkzeuge/karten-bauen.py im Repository https://github.com/tomi-w80/karl.Lebenssimulator.
 Die Grenzen sind vereinfacht und keine exakten historischen Grenzen.
 
 ------------------------------------------------------------------------

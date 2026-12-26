@@ -26,10 +26,10 @@ Die Dienste liegen unter `/root/docker/<dienst>`; die Compose-Datei direkt aus d
 ```sh
 mkdir -p /root/docker/lebenssimulator && cd /root/docker/lebenssimulator
 # Variante A, C und D:
-curl -fsSL -o docker-compose.yml https://raw.githubusercontent.com/tomi-w80/Lebenssimulator/main/deploy/docker-compose.yml
-curl -fsSLO https://raw.githubusercontent.com/tomi-w80/Lebenssimulator/main/deploy/Caddyfile
+curl -fsSL -o docker-compose.yml https://raw.githubusercontent.com/tomi-w80/karl.Lebenssimulator/main/deploy/docker-compose.yml
+curl -fsSLO https://raw.githubusercontent.com/tomi-w80/karl.Lebenssimulator/main/deploy/Caddyfile
 # Variante B (Nginx Proxy Manager):
-curl -fsSL -o docker-compose.yml https://raw.githubusercontent.com/tomi-w80/Lebenssimulator/main/deploy/docker-compose.npm.yml
+curl -fsSL -o docker-compose.yml https://raw.githubusercontent.com/tomi-w80/karl.Lebenssimulator/main/deploy/docker-compose.npm.yml
 ```
 
 ### 4. Starten
@@ -110,12 +110,12 @@ lädt die neuesten Images, startet neu und prüft, ob die App antwortet.
 
 ```sh
 cd /root/docker/lebenssimulator
-curl -fsSLO https://raw.githubusercontent.com/tomi-w80/Lebenssimulator/main/deploy/update.sh && chmod +x update.sh
+curl -fsSLO https://raw.githubusercontent.com/tomi-w80/karl.Lebenssimulator/main/deploy/update.sh && chmod +x update.sh
 ./update.sh
 ```
 
 Bei der Nginx-Proxy-Manager-Variante zusätzlich in die `.env`:
-`COMPOSE_URL=https://raw.githubusercontent.com/tomi-w80/Lebenssimulator/main/deploy/docker-compose.npm.yml`
+`COMPOSE_URL=https://raw.githubusercontent.com/tomi-w80/karl.Lebenssimulator/main/deploy/docker-compose.npm.yml`
 
 Bestimmte Version festhalten: In `docker-compose.yml` statt `:latest` den Tag `:sha-<commit>`
 eintragen (Tags stehen unter *Packages* im GitHub-Repository). `update.sh` dann nicht verwenden –
