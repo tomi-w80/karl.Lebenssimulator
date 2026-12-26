@@ -257,6 +257,15 @@ Alles unter „Reich“ → „Meine Herrschaft“ bzw. „Hof und Dynastie“ (
 - **Geburtsort:** Beim Start gibt es das Feld „…oder eigener Geburtsort“ (in jedem Modus). Im historischen Modus
   listet „Geburtsort“ außerdem die Städte der gewählten Herrschaft, die es im Geburtsjahr schon gab.
 
+### Version 36 – Fernseher-Version
+
+Der Lebensmanager läuft im Browser eines Smart-TV (Samsung/Tizen, LG/webOS, Android TV, Fire TV, Sony BRAVIA …) und wird mit der Fernbedienung gespielt:
+- **Pfeiltasten** bewegen eine goldene Markierung zum nächsten Knopf (hoch/runter in der Spalte, links/rechts zwischen Seitenleiste und Inhalt), **OK** wählt aus.
+- **Zurück** schließt den Dialog bzw. führt zur Startseite; danach steht die Markierung wieder auf dem Knopf, von dem man kam. **Play/Pause** = „Ein Jahr älter“.
+- Auf großen Bildschirmen wird alles vergrößert (Full-HD: 1,92-fach), damit es vom Sofa aus lesbar ist.
+- Auf Fernsehern schaltet sich der Modus automatisch ein. Von Hand: **Einstellungen → „📺 Fernseher-Modus“** (Automatisch / An / Aus) oder die Adresse mit `?tv=1` öffnen, z. B. `https://lebenssimulator.warnecke.cloud/?tv=1`.
+- Prüfen im echten Browser: `werkzeuge/fernseher-pruefen.cjs`.
+
 ### Version 35 – Kronen übergeben
 
 Im Königshaus (normaler Modus) gibt es unter **Königshaus → Dynastie & Diplomatie → „Kronen übergeben“** beides an einer Stelle:
