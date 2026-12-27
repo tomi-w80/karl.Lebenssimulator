@@ -24,6 +24,20 @@ function setPortraitStyle33(v) {
 }
 // Der Bildspeicher wird beim Umschalten geleert, daher braucht der Bild-Schlüssel keinen Stil-Vermerk.
 
+// Dunkler und zugleich satter (Potenzkurve je Farbkanal); shadeV11 lässt helle Farben vergrauen
+function deepen33(hex, k) {
+  const n = parseInt(hex.slice(1, 7), 16);
+  return (
+    '#' +
+    [(n >> 16) & 255, (n >> 8) & 255, n & 255]
+      .map((x) =>
+        Math.round(255 * Math.pow(x / 255, k))
+          .toString(16)
+          .padStart(2, '0'),
+      )
+      .join('')
+  );
+}
 // Helligkeit 0–255
 function lum33(hex) {
   const n = parseInt(hex.slice(1, 7), 16);
@@ -133,7 +147,12 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
     hMid = shadeV11(hair, -0.18),
     hLum = lum33(hair),
     hSoft = shadeV11(hair, hLum < 95 ? 0.12 : 0.28),
-    hSheen = shadeV11(hair, hLum < 95 ? 0.22 : 0.5);
+    hSheen = shadeV11(hair, hLum < 95 ? 0.22 : 0.5),
+    // Glatte Haare (Version 36.5): Helles Haar wird im Schatten warm und satt, nicht grau.
+    // pale: 0 = dunkles Haar (Töne wie bisher), 1 = blond, grau, weiß
+    pale = Math.max(0, Math.min(1, (hLum - 95) / 60)),
+    hShade = mix33(hDark, deepen33(hair, 2.7), 0.55 * pale),
+    hFall = mix33(hMid, deepen33(hair, 1.5), 0.6 * pale);
 
   const radial = (x, y, r0, stops, x2 = x, y2 = y, r1 = 0) => {
     const g = c.createRadialGradient(x2, y2, r1, x, y, r0);
@@ -636,15 +655,15 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
       q.bezierCurveTo(166, 6, 184, 58, 172, 111);
       q.bezierCurveTo(174, 150, style === 'bob' ? 168 : 188, 176, style === 'bob' ? 163 : 182, bottom);
       q.quadraticCurveTo(110, bottom + 8, 40, bottom);
-      q.bezierCurveTo(54, 143, 38, 120, 48, 85);
+      q.bezierCurveTo(44, 150, 38, 120, 48, 85);
       q.closePath();
     };
     path(
       linear(40, 20, 180, 200, [
-        [0, hDark],
-        [0.35, hMid],
+        [0, hShade],
+        [0.35, hFall],
         [0.6, hair],
-        [1, hDark],
+        [1, hShade],
       ]),
       backPath,
     );
@@ -652,8 +671,8 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
     c.beginPath();
     backPath(c);
     c.clip();
-    strands(60, 60, 54, bottom, 22, 34, [hDark, hSoft, hMid], 1.1, 14);
-    strands(160, 60, 166, bottom, 22, 34, [hDark, hSoft, hMid], 1.1, 14);
+    strands(60, 60, 54, bottom, 22, 34, [hShade, hSoft, hFall], 1.1, 14);
+    strands(160, 60, 166, bottom, 22, 34, [hShade, hSoft, hFall], 1.1, 14);
     // Schatten innen am Hals
     ellipse(
       110,
@@ -661,8 +680,8 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
       50,
       44,
       radial(110, 160, 52, [
-        [0, alpha33(hDark, 0.8)],
-        [1, alpha33(hDark, 0)],
+        [0, alpha33(hShade, 0.8)],
+        [1, alpha33(hShade, 0)],
       ]),
     );
     c.restore();
@@ -680,7 +699,7 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
         [
           [0, hSoft],
           [0.55, hair],
-          [1, hDark],
+          [1, hShade],
         ],
         124,
         16,
@@ -690,15 +709,15 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
     c.save();
     c.globalAlpha = 0.35;
     for (let i = 0; i < 6; i++)
-      line(i % 2 ? hDark : hSheen, 1, (q) => q.ellipse(133, 26, 22 - i * 3, 18 - i * 2.5, 0.3, 3.6, 5.8));
+      line(i % 2 ? hShade : hSheen, 1, (q) => q.ellipse(133, 26, 22 - i * 3, 18 - i * 2.5, 0.3, 3.6, 5.8));
     c.restore();
   }
   if (style === 'ponytail') {
     path(
       linear(141, 65, 196, 175, [
         [0, hair],
-        [0.5, hMid],
-        [1, hDark],
+        [0.5, hFall],
+        [1, hShade],
       ]),
       (q) => {
         q.moveTo(150, 62);
@@ -707,7 +726,7 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
         q.closePath();
       },
     );
-    strands(156, 70, 178, 172, 10, 12, [hDark, hSoft], 0.9, 8);
+    strands(156, 70, 178, 172, 10, 12, [hShade, hSoft], 0.9, 8);
   }
 
   leave();
@@ -806,7 +825,8 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
   inHead();
 
   // ---------- Ohren ----------
-  for (const side of [-1, 1]) {
+  // Unter langem, glattem Haar sind sie verdeckt (sonst schauen sie zwischen den Strähnen hervor)
+  for (const side of longHair && style !== 'wavy' ? [] : [-1, 1]) {
     const x = 110 + side * fx,
       earY = K ? eyeY + 9 : 110;
     ellipse(
@@ -1703,7 +1723,7 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
       path(
         linear(64, 20, 156, 80, [
           [0, hSoft],
-          [1, hDark],
+          [1, hShade],
         ]),
         capB,
       );
@@ -1712,7 +1732,7 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
       c.clip();
       c.globalAlpha = 0.5;
       for (let i = 0; i < 360; i++)
-        ellipse(56 + r() * 108, 16 + r() * 70, 0.5, 0.5, r() < 0.5 ? hDark : hSheen);
+        ellipse(56 + r() * 108, 16 + r() * 70, 0.5, 0.5, r() < 0.5 ? hShade : hSheen);
       c.restore();
     } else {
       const cap = (q) => {
@@ -1743,10 +1763,10 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
       soft(6, alpha33(sDeep, 0.7), () =>
         path(
           linear(60, 14, 166, 96, [
-            [0, hDark],
+            [0, hShade],
             [0.3, hSoft],
             [0.62, hair],
-            [1, hDark],
+            [1, hShade],
           ]),
           cap,
         ),
@@ -1761,8 +1781,8 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
         const t = i / 69,
           ex = 46 + t * 128,
           ey = 70 + Math.sin(t * Math.PI) * -26 + 30 + r() * 10;
-        c.globalAlpha = hLum < 95 ? 0.1 + r() * 0.18 : 0.18 + r() * 0.28;
-        line(r() < 0.45 ? hDark : r() < 0.6 ? hSheen : hSoft, 0.7 + r() * 0.7, (q) => {
+        c.globalAlpha = hLum < 95 ? 0.1 + r() * 0.18 : 0.18 - 0.04 * pale + r() * (0.28 - 0.08 * pale);
+        line(r() < 0.45 ? hShade : r() < 0.6 ? hSheen : hSoft, 0.7 + r() * 0.7, (q) => {
           q.moveTo(part + (r() - 0.5) * 8, 18 + r() * 6);
           q.quadraticCurveTo((part + ex) / 2 + (ex < part ? -10 : 10), 26 + r() * 10, ex, ey);
         });
@@ -1796,20 +1816,30 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
       for (const side of [-1, 1]) {
         const x0 = 110 + side * (fx - 6),
           bottom = style === 'bob' ? 148 : 190;
+        // Oben blenden sie in das Deckhaar über, unten laufen sie spitz aus
+        const lock = (q) => {
+          q.moveTo(x0 - side * 3, 60);
+          q.bezierCurveTo(x0 - side * 5, 84, x0 + side * 2, 116, x0 + side * 9, bottom - 16);
+          q.quadraticCurveTo(x0 + side * 11, bottom - 4, x0 + side * 15, bottom);
+          q.quadraticCurveTo(x0 + side * 19, bottom - 14, x0 + side * 17.5, bottom - 40);
+          q.bezierCurveTo(x0 + side * 16, 110, x0 + side * 14, 84, x0 + side * 9, 60);
+          q.closePath();
+        };
         path(
           linear(x0, 60, x0, bottom, [
-            [0, hair],
-            [1, hDark],
+            [0, alpha33(hair, 0)],
+            [style === 'bob' ? 0.34 : 0.22, hair],
+            [0.6, mix33(hair, hFall, 0.6)],
+            [1, hShade],
           ]),
-          (q) => {
-            q.moveTo(x0 - side * 6, 66);
-            q.quadraticCurveTo(x0 + side * 2, 110, x0 + side * 10, bottom);
-            q.lineTo(x0 + side * 18, bottom - 4);
-            q.quadraticCurveTo(x0 + side * 16, 110, x0 + side * 10, 62);
-            q.closePath();
-          },
+          lock,
         );
-        strands(x0 + side * 4, 66, x0 + side * 14, bottom, 8, 10, [hDark, hSheen, hSoft], 0.8, 6);
+        c.save();
+        c.beginPath();
+        lock(c);
+        c.clip();
+        strands(x0 + side * 4, 78, x0 + side * 14, bottom, 8, 10, [hShade, hSheen, hSoft], 0.8, 6);
+        c.restore();
       }
       c.restore();
     }
@@ -1818,7 +1848,7 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
         for (let i = 0; i < 7; i++) {
           const x = 110 + side * (58 + i * 0.5),
             y = 100 + i * 13;
-          soft(2, alpha33(hDark, 0.5), () =>
+          soft(2, alpha33(hShade, 0.5), () =>
             ellipse(
               x,
               y,
@@ -1831,7 +1861,7 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
                 [
                   [0, hSoft],
                   [0.6, hair],
-                  [1, hDark],
+                  [1, hShade],
                 ],
                 x - 2,
                 y - 3,

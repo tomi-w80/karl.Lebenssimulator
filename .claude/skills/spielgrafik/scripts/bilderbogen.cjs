@@ -26,6 +26,7 @@ const GRUPPEN = {
     breite: 180,
   },
   haut: { titel: 'Alle Hauttöne von hell nach dunkel', spalten: 6, breite: 180 },
+  haarfarben: { titel: 'Glatte Frisuren in allen Haarfarben, von hell nach dunkel', spalten: 6, breite: 180 },
   merkmale: { titel: 'Bärte, Brillen, Gesichtsformen, Haut- und Haartöne', spalten: 7, breite: 150 },
   epochen: { titel: 'Kleidung nach Epoche und Stand', spalten: 6, breite: 170 },
   kronen: { titel: 'Rangkronen', spalten: 5, breite: 200 },
@@ -280,6 +281,25 @@ function kacheln({ gruppen, raster }) {
         ])
           dazu(n + ', ' + x, () => mensch({ ...LEUTE[3][0], skin, styles: 'buzz', ...l }, 'm', 32));
       }
+    },
+    haarfarben() {
+      const hell = (h) =>
+        [1, 3, 5].reduce((p, i, k) => p + parseInt(h.slice(i, i + 2), 16) * [0.3, 0.59, 0.11][k], 0);
+      const farben = [...A.hair].sort((x, y) => hell(y[0]) - hell(x[0]));
+      for (const [hair, n] of farben)
+        dazu(n + ', lang', () => mensch({ ...LEUTE[0][0], hair, styles: 'long' }, 'w', 30));
+      for (const [hair, n] of farben)
+        dazu(n + ', kurz', () => mensch({ ...LEUTE[1][0], hair, styles: 'short' }, 'm', 30));
+      const locken = ['wavy', 'curl', 'afro', 'bald'];
+      for (const [hair, n] of farben.slice(0, 2))
+        for (const [st, sn] of A.styles)
+          if (!locken.includes(st))
+            dazu(n + ', ' + sn, () => mensch({ ...LEUTE[2][0], hair, styles: st }, 'w', 30));
+      for (const alter of [4, 10, 55, 70, 90])
+        for (const st of ['long', 'short'])
+          dazu(farben[0][1] + ', ' + alter + ', ' + st, () =>
+            mensch({ ...LEUTE[0][0], hair: farben[0][0], styles: st }, st === 'long' ? 'w' : 'm', alter),
+          );
     },
     merkmale() {
       const [a, g] = LEUTE[1];

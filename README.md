@@ -257,6 +257,12 @@ Alles unter „Reich“ → „Meine Herrschaft“ bzw. „Hof und Dynastie“ (
 - **Geburtsort:** Beim Start gibt es das Feld „…oder eigener Geburtsort“ (in jedem Modus). Im historischen Modus
   listet „Geburtsort“ außerdem die Städte der gewählten Herrschaft, die es im Geburtsjahr schon gab.
 
+### Version 36.5 – Helle und glatte Haare
+
+- **Helles Haar wirkt natürlich:** Blonde, graue, weiße und farbige helle Haare haben warme, weiche Schatten statt harter grauer Striche.
+- **Lange glatte Haare in allen Farben:** Die Strähnen neben dem Gesicht gehen weich ins Deckhaar über und laufen spitz aus. Bisher begannen sie wie abgeschnittene Latten. Die Ohren schauen nicht mehr hindurch.
+- Kurze Frisuren mit dunklem Haar, Locken und Perücken sind unverändert.
+
 ### Version 36.4 – Dunkle Haut
 
 - **Gesichter mit dunkler Haut haben mehr Ausdruck:** Nase, Mund und Falten sind bei „Espresso“, „Tief“ und „Kastanie“ klar zu erkennen. Lichter sind warm statt grau, die Lippen heller und rosiger, dunkle Bärte und Augenbrauen heben sich ab.
