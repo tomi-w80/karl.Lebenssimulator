@@ -257,6 +257,32 @@ Alles unter „Reich“ → „Meine Herrschaft“ bzw. „Hof und Dynastie“ (
 - **Geburtsort:** Beim Start gibt es das Feld „…oder eigener Geburtsort“ (in jedem Modus). Im historischen Modus
   listet „Geburtsort“ außerdem die Städte der gewählten Herrschaft, die es im Geburtsjahr schon gab.
 
+### Version 36.5 – Helle und glatte Haare
+
+- **Helles Haar wirkt natürlich:** Blonde, graue, weiße und farbige helle Haare haben warme, weiche Schatten statt harter grauer Striche.
+- **Lange glatte Haare in allen Farben:** Die Strähnen neben dem Gesicht gehen weich ins Deckhaar über und laufen spitz aus. Bisher begannen sie wie abgeschnittene Latten. Die Ohren schauen nicht mehr hindurch.
+- Kurze Frisuren mit dunklem Haar, Locken und Perücken sind unverändert.
+
+### Version 36.4 – Dunkle Haut
+
+- **Gesichter mit dunkler Haut haben mehr Ausdruck:** Nase, Mund und Falten sind bei „Espresso“, „Tief“ und „Kastanie“ klar zu erkennen. Lichter sind warm statt grau, die Lippen heller und rosiger, dunkle Bärte und Augenbrauen heben sich ab.
+- Die gewählten Hautfarben selbst und alle helleren Hauttöne sind unverändert.
+
+### Version 36.3 – Barockperücke
+
+- **Die Allongeperücke neu gezeichnet:** Scheitel mit zwei Wölbungen, dahinter volles Haar und seitlich große, weich gerollte Locken bis auf den Rock. Bisher bestand sie aus einzelnen Kugeln.
+- Das eigene Haar ist darunter nicht mehr zu sehen, gleich welche Frisur. Kronen sitzen auf der Perücke. Wer sie wann trägt (Adel 1650–1790, ab 1715 gepudert, Einstellung im Aussehen), bleibt gleich.
+
+### Version 36.2 – Locken und Wellen
+
+- **„Wellig“, „Lockig“ und „Dichte Locken“ neu gezeichnet:** lange Wellen mit Scheitel, kurze Ringellocken und ein runder Afro mit feinen Spiralen. Bisher sahen alle drei wie ein Seil um den Kopf aus.
+- Alle anderen Frisuren und der Porträtstil „Klassisch“ bleiben wie bisher.
+
+### Version 36.1 – Kindergesichter
+
+- **Kinder sehen wie Kinder aus:** Säuglinge, Kleinkinder (2–5) und Schulkinder (6–13) haben eigene Proportionen – große, tiefer sitzende Augen, hohe Stirn, kleine Nase, volle Wangen, schmale Schultern. Säuglinge tragen weichen Flaum mit einer kleinen Locke.
+- Frisuren, Brillen, Kronen und die Kleidung nach Epoche passen sich an. Ab 14 Jahren und im Porträtstil „Klassisch“ bleibt alles wie bisher.
+
 ### Version 36 – Fernseher-Version
 
 Der Lebensmanager läuft im Browser eines Smart-TV (Samsung/Tizen, LG/webOS, Android TV, Fire TV, Sony BRAVIA …) und wird mit der Fernbedienung gespielt:

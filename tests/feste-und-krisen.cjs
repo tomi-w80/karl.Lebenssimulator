@@ -73,16 +73,20 @@ assert.match(text(D), /Hochzeitsfest für Lena/);
 assert.match(D.dialog(), /disabled/, 'ohne Geld nicht wählbar');
 D.run('forceClose()');
 
+// Staatskasse mit viel Reserve: Die Einnahmen und damit die Kosten schwanken je nach Zufallswelt
+// (Krönung rund 9 bis 10 Mio.). Reicht das Geld nicht, lehnt das Spiel das Fest zu Recht ab.
+const KASSE = 1e8;
+
 // --- 2. Feste als Herrscher: Krönung, Volksfest, Nachbarhöfe ---
 D = hist();
-D.run('const st=s.hist26.w.t[s.hist26.terr];st.since=eraYear(s);st.tr=1e7;st.sat=50');
+D.run(`const st=s.hist26.w.t[s.hist26.terr];st.since=eraYear(s);st.tr=${KASSE};st.sat=50`);
 assert.ok(J(D, 'feasts28(s).map(f=>f[0])').includes('kroenung'));
 assert.ok(J(D, 'feasts28(s).map(f=>f[0])').includes('volksfest'));
 const rel0 = D.run('Object.values(s.hist26.w.t).reduce((a,t)=>a+(t.rel||0),0)'),
   kc = D.run("feastCost28(s,'kroenung',8)");
-assert.ok(kc > 0);
+assert.ok(kc > 0 && kc < KASSE, 'Krönung ist bezahlbar: ' + kc);
 D.run("feast28('kroenung','prunk')");
-assert.equal(D.run('s.hist26.w.t[s.hist26.terr].tr'), 1e7 - kc, 'Krönung aus der Staatskasse');
+assert.equal(D.run('s.hist26.w.t[s.hist26.terr].tr'), KASSE - kc, 'Krönung aus der Staatskasse');
 assert.ok(D.run('s.hist26.w.t[s.hist26.terr].sat') > 50, 'Untertanen zufrieden');
 assert.ok(D.run('Object.values(s.hist26.w.t).reduce((a,t)=>a+(t.rel||0),0)') > rel0, 'Nachbarhöfe');
 assert.match(D.run('s.hist26.chron[0].t'), /Krönungsfeier/);
@@ -95,12 +99,13 @@ assert.ok(J(D, 'feasts28(s).map(f=>f[2])').includes('Thronjubiläum (5 Jahre)'))
 // --- 3. Krisen: Entscheidungen und Folgen ---
 const crisis = (D, k) => D.run(`s.event=crisisEvent28(s,'${k}');s.eventQueue=[]`);
 D = hist();
-D.run('const st=s.hist26.w.t[s.hist26.terr];st.tr=1e7;st.sat=50;s.health=80');
+D.run(`const st=s.hist26.w.t[s.hist26.terr];st.tr=${KASSE};st.sat=50;s.health=80`);
 crisis(D, 'ernte');
 assert.equal(D.run('s.event.title'), 'Missernte');
 const st0 = D.run('s.event.opts[0].state');
+assert.ok(st0 > 0 && st0 < KASSE, 'Vorräte sind bezahlbar: ' + st0);
 D.run('resolveEvent(0)');
-assert.equal(D.run('s.hist26.w.t[s.hist26.terr].tr'), 1e7 - st0, 'Vorräte aus der Staatskasse');
+assert.equal(D.run('s.hist26.w.t[s.hist26.terr].tr'), KASSE - st0, 'Vorräte aus der Staatskasse');
 assert.equal(D.run('s.hist26.w.t[s.hist26.terr].sat'), 53);
 assert.equal(D.run('s.event'), null);
 crisis(D, 'ernte');
@@ -152,7 +157,7 @@ assert.equal(D.run('s.event.title'), 'Dürresommer');
 
 // --- 4. Auslösen im Jahreslauf, Pause danach, auch bei „wenigen Ereignissen“ ---
 D = hist();
-D.run('s.hist26.w.t[s.hist26.terr].tr=1e7');
+D.run(`s.hist26.w.t[s.hist26.terr].tr=${KASSE}`);
 withRandom(0, () => D.run('s.event=null;s.eventQueue=[];s.health=100;yearAdvance(s)'));
 const all = J(D, '[s.event,...(s.eventQueue||[])].filter(Boolean).map(e=>e.kind)');
 assert.ok(all.includes('crisis28'), 'Krise ausgelöst');
