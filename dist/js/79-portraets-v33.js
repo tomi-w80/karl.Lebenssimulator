@@ -77,7 +77,9 @@ function portraitScene33(a) {
 }
 
 // Trägt die Person eine Perücke? (gleiche Bedingungen wie portraitExtrasV27 in js/78-portraets-epoche.js)
-function wigWorn33(a, age, woman) {
+function wigWorn33(a, age) {
+  const woman =
+    portraitSexV27 === 'w' || (!portraitSexV27 && /long|bob|wavy|braids|ponytail/.test(a.styles || ''));
   if (woman || age < 16 || a.wig === 'none') return false;
   return a.wig === 'on' || (!!portraitDressV27 && portraitEstateV32 === 'high' && wigYear32() != null);
 }
@@ -109,11 +111,10 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
           : age >= 50
             ? shadeV11(a.hair, 0.17)
             : a.hair,
-    // Unter einer Perücke liegen Locken flach an, sonst quellen sie daneben heraus
-    style =
-      age < 2 || (['curl', 'afro', 'wavy'].includes(a.styles) && wigWorn33(a, age, woman))
-        ? 'buzz'
-        : a.styles;
+    // Unter der Perücke ist vom eigenen Haar nichts zu sehen
+    wigOn = wigWorn33(a, age),
+    wigYear = wigOn ? (a.wig === 'on' ? wigDrawYear32() : wigYear32()) : null,
+    style = age < 2 ? 'buzz' : wigOn ? 'bald' : a.styles;
   const sLight = shadeV11(skin, 0.22),
     sHigh = shadeV11(skin, 0.42),
     sDark = shadeV11(skin, -0.24),
@@ -704,6 +705,8 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
   }
 
   leave();
+
+  if (wigOn) wigBack33(c, a, wigYear);
 
   // ---------- Körper und Kleidung ----------
   inBody();
@@ -1818,6 +1821,8 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
     );
   }
 
+  if (wigOn) wigTop33(c, a, wigYear);
+
   // ---------- Brille ----------
   if (a.glasses !== 'none') {
     const dark = a.glasses === 'dark',
@@ -1927,56 +1932,235 @@ settingsModal = function (...args) {
   return r;
 };
 
-// --- Barockperücke im neuen Stil: plastische Locken mit Licht und Schatten ---
+// --- Barockperücke (Allongeperücke), Version 36.3 ---
+// Drei Ebenen: Haarmasse hinter dem Kopf (wigBack33), Oberteil mit Scheitel unter der Krone (wigTop33) und
+// seitliche Korkenzieherlocken über der Kleidung (wig32, aufgerufen aus js/78-portraets-epoche.js).
+function wigTones33(a, year) {
+  if (year >= 1715)
+    return { base: '#ece7dc', light: '#fdfbf6', mid: '#d9d1c1', dark: '#b3a893', deep: '#8d826e' };
+  const h = a.hair || '#5a3b22';
+  return {
+    base: shadeV11(h, 0.05),
+    light: shadeV11(h, 0.34),
+    mid: shadeV11(h, -0.16),
+    dark: shadeV11(h, -0.4),
+    deep: shadeV11(h, -0.62),
+  };
+}
+const wigWide33 = (a) => ({ round: 57, square: 54, long: 48, heart: 54, oval: 51 })[a.face] || 51;
+// Große, weich gerollte Locken entlang einer Linie: Jede Rolle liegt schräg über der vorigen und zeigt
+// ihre Haarlinien; Breite und Neigung schwanken leicht, unten laufen sie schmal aus.
+function wigCurl33(c, pts, width, tones, side, lit, phase = 0) {
+  const lens = pts.slice(1).map(([x, y], i) => Math.hypot(x - pts[i][0], y - pts[i][1])),
+    total = lens.reduce((p, q) => p + q, 0),
+    at = (d) => {
+      let i = 0;
+      while (i < lens.length - 1 && d > lens[i]) d -= lens[i++];
+      const f = Math.min(1, d / lens[i]);
+      return [
+        pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f,
+        pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f,
+        Math.atan2(pts[i + 1][1] - pts[i][1], pts[i + 1][0] - pts[i][0]),
+      ];
+    },
+    n = Math.round(total / (width * 0.92));
+  c.lineCap = 'round';
+  for (let i = 0; i <= n; i++) {
+    const u = i / n,
+      [x, y, dir] = at(u * total),
+      wob = Math.sin(i * 2.4 + phase * 1.7),
+      w = width * (u > 0.7 ? 1 - (u - 0.7) * 1.05 : 1) * (1 + wob * 0.07),
+      h = w * 0.66;
+    c.save();
+    c.translate(x + wob * 1.3, y);
+    c.rotate(dir - Math.PI / 2 + side * (0.38 + wob * 0.1));
+    const roll = () => {
+      // Tropfenform: außen rund, innen spitz eingerollt
+      c.beginPath();
+      c.moveTo(-side * w, h * 0.15);
+      c.bezierCurveTo(-side * w * 0.9, -h * 1.15, side * w * 0.75, -h * 1.25, side * w, -h * 0.1);
+      c.bezierCurveTo(side * w * 1.05, h * 0.85, -side * w * 0.55, h * 1.25, -side * w, h * 0.15);
+      c.closePath();
+    };
+    const g = c.createLinearGradient(0, -h, 0, h);
+    g.addColorStop(0, lit > 0.5 ? tones.base : tones.mid);
+    g.addColorStop(0.35, lit > 0.5 ? tones.light : tones.base);
+    g.addColorStop(0.7, lit > 0.5 ? tones.base : tones.mid);
+    g.addColorStop(1, tones.dark);
+    c.shadowColor = alpha33(tones.deep, 0.7);
+    c.shadowBlur = 2.5;
+    c.shadowOffsetY = 1;
+    roll();
+    c.fillStyle = g;
+    c.fill();
+    c.shadowColor = 'transparent';
+    roll();
+    c.clip();
+    for (const [k, col, al] of [
+      [-0.5, tones.dark, 0.35],
+      [-0.12, tones.light, 0.3 + lit * 0.4],
+      [0.22, tones.dark, 0.4],
+      [0.55, tones.deep, 0.35],
+    ]) {
+      c.beginPath();
+      c.moveTo(-side * w, h * (0.15 + k * 0.2));
+      c.bezierCurveTo(
+        -side * w * 0.4,
+        h * (k - 0.35),
+        side * w * 0.5,
+        h * (k - 0.4),
+        side * w,
+        h * (k * 0.7),
+      );
+      c.strokeStyle = alpha33(col, al);
+      c.lineWidth = 0.85;
+      c.stroke();
+    }
+    c.restore();
+  }
+}
+function wigBack33(c, a, year) {
+  const T = wigTones33(a, year),
+    g = c.createLinearGradient(30, 0, 190, 0);
+  g.addColorStop(0, T.dark);
+  g.addColorStop(0.5, T.deep);
+  g.addColorStop(1, T.deep);
+  c.save();
+  c.beginPath();
+  c.moveTo(110, 14);
+  c.bezierCurveTo(48, 6, 34, 60, 34, 110);
+  c.bezierCurveTo(32, 150, 30, 180, 40, 206);
+  c.lineTo(180, 206);
+  c.bezierCurveTo(190, 180, 188, 150, 186, 110);
+  c.bezierCurveTo(186, 60, 172, 6, 110, 14);
+  c.closePath();
+  c.fillStyle = g;
+  c.fill();
+  c.restore();
+}
+function wigTop33(c, a, year) {
+  const T = wigTones33(a, year),
+    fx = wigWide33(a);
+  c.save();
+  // Zwei Wölbungen neben dem Scheitel
+  const top = () => {
+    c.beginPath();
+    c.moveTo(110, 15);
+    c.bezierCurveTo(98, 0, 62, 4, 48, 34);
+    c.bezierCurveTo(38, 56, 36, 82, 38, 112);
+    c.lineTo(110 - fx + 3, 112);
+    c.bezierCurveTo(110 - fx + 1, 88, 110 - fx + 9, 64, 84, 55);
+    c.quadraticCurveTo(102, 50, 110, 40);
+    c.quadraticCurveTo(118, 50, 136, 55);
+    c.bezierCurveTo(110 + fx - 9, 64, 110 + fx - 1, 88, 110 + fx - 3, 112);
+    c.lineTo(182, 112);
+    c.bezierCurveTo(184, 82, 182, 56, 172, 34);
+    c.bezierCurveTo(158, 4, 122, 0, 110, 15);
+    c.closePath();
+  };
+  c.shadowColor = alpha33(shadeV11(a.skin, -0.5), 0.75);
+  c.shadowBlur = 7;
+  c.shadowOffsetY = 1.5;
+  const g = c.createLinearGradient(50, 4, 176, 104);
+  g.addColorStop(0, T.light);
+  g.addColorStop(0.4, T.base);
+  g.addColorStop(1, T.dark);
+  top();
+  c.fillStyle = g;
+  c.fill();
+  c.shadowColor = 'transparent';
+  top();
+  c.clip();
+  // Vom Scheitel nach außen gekämmte Strähnen
+  let seed = 4711;
+  const r = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+  c.lineCap = 'round';
+  for (const side of [-1, 1])
+    for (let i = 0; i < 26; i++) {
+      const u = i / 25,
+        k = r();
+      c.beginPath();
+      c.moveTo(110 + side * 0.5, 16 + u * 24);
+      c.bezierCurveTo(
+        110 + side * (22 + u * 2),
+        4 + u * 44,
+        110 + side * (62 - u * 22),
+        18 + u * 38,
+        110 + side * (72 - u * (75 - fx)),
+        108,
+      );
+      c.strokeStyle = alpha33(
+        k < 0.55 ? T.dark : k < 0.7 ? T.deep : T.light,
+        (side < 0 ? 0.3 : 0.4) + r() * 0.25,
+      );
+      c.lineWidth = 0.6 + r() * 0.8;
+      c.stroke();
+    }
+  // Scheitel
+  c.beginPath();
+  c.moveTo(110, 13);
+  c.lineTo(110, 42);
+  c.strokeStyle = alpha33(T.deep, 0.7);
+  c.lineWidth = 1.3;
+  c.stroke();
+  c.restore();
+}
 const wig32Classic33 = wig32;
 wig32 = function (c, a, year, crowned) {
   if (portraitClassic33()) return wig32Classic33(c, a, year, crowned);
+  const T = wigTones33(a, year),
+    fx = wigWide33(a),
+    y0 = crowned ? 68 : 60;
   c.save();
-  const powdered = year >= 1715,
-    base = powdered ? '#ece7dc' : shadeV11(a.hair || '#5a3b22', 0.05),
-    light = powdered ? '#fbf8f2' : shadeV11(a.hair || '#5a3b22', 0.32),
-    dark = powdered ? '#b9ae9a' : shadeV11(a.hair || '#5a3b22', -0.4);
-  const curl = (x, y, rx, ry) => {
-    const g = c.createRadialGradient(x - rx * 0.35, y - ry * 0.4, 1, x, y, rx * 1.1);
-    g.addColorStop(0, light);
-    g.addColorStop(0.55, base);
-    g.addColorStop(1, dark);
+  for (const side of [1, -1]) {
+    const X = (d) => 110 + side * d,
+      lit = side < 0 ? 0.9 : 0.35;
+    // Grundfläche mit weichem Schatten auf Gesicht und Rock
+    c.save();
+    c.shadowColor = '#00000055';
+    c.shadowBlur = 6;
+    c.shadowOffsetY = 2;
     c.beginPath();
-    c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
-    c.fillStyle = g;
-    c.fill();
-    c.beginPath();
-    c.arc(x + rx * 0.1, y + ry * 0.1, rx * 0.5, 0.2, 2.4);
-    c.strokeStyle = dark;
-    c.globalAlpha = 0.55;
-    c.lineWidth = 1.1;
-    c.stroke();
-    c.globalAlpha = 1;
-  };
-  // Lockenmasse neben dem Gesicht
-  for (const side of [-1, 1]) {
-    c.beginPath();
-    c.moveTo(110 + side * 40, 56);
-    c.quadraticCurveTo(110 + side * 64, 90, 110 + side * 62, 186);
-    c.lineTo(110 + side * 46, 186);
-    c.quadraticCurveTo(110 + side * 46, 110, 110 + side * 36, 70);
+    c.moveTo(X(fx + 1), y0 + 8);
+    c.quadraticCurveTo(X(80), 92, X(82), 140);
+    c.quadraticCurveTo(X(84), 176, X(74), 196);
+    c.lineTo(X(44), 196);
+    c.quadraticCurveTo(X(fx - 1), 150, X(fx - 3), 112);
     c.closePath();
-    c.fillStyle = base;
+    c.fillStyle = T.base;
     c.fill();
+    c.restore();
+    c.fillStyle = alpha33(T.deep, 0.55);
+    c.fill();
+    // Locken von außen nach innen, unten verschieden lang
+    wigCurl33(
+      c,
+      [
+        [X(66), y0 + 16],
+        [X(77), 104],
+        [X(80), 150],
+        [X(73), 190],
+      ],
+      11.5,
+      T,
+      side,
+      lit,
+      1,
+    );
+    wigCurl33(
+      c,
+      [
+        [X(fx + 6), y0 + 6],
+        [X(fx + 10), 104],
+        [X(fx + 13), 150],
+        [X(56), 200],
+      ],
+      12.5,
+      T,
+      side,
+      lit,
+      2,
+    );
   }
-  c.shadowColor = '#00000040';
-  c.shadowBlur = 4;
-  c.shadowOffsetY = 1.5;
-  for (const side of [-1, 1])
-    for (let i = 0; i < 9; i++) {
-      const x = 110 + side * (46 + (i % 2) * 8 + Math.min(i, 4) * 1.6),
-        y = 64 + i * 14;
-      curl(x, y, 10.5, 9.5);
-    }
-  if (!crowned)
-    for (let i = 0; i < 8; i++) {
-      const t = i / 7;
-      curl(70 + t * 80, 46 - Math.sin(t * Math.PI) * 13, 11.5, 10);
-    }
   c.restore();
 };

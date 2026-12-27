@@ -20,6 +20,11 @@ const GRUPPEN = {
   frisuren: { titel: 'Frisuren', spalten: 7, breite: 150 },
   kinder: { titel: 'Kinder: Alter, Frisuren, Gesichter, Epochen, Kronen', spalten: 8, breite: 130 },
   locken: { titel: 'Wellig, Lockig, Dichte Locken', spalten: 6, breite: 180 },
+  peruecken: {
+    titel: 'Perücken: ungepudert (bis 1714), gepudert, mit Krone, Brille, Bart',
+    spalten: 6,
+    breite: 180,
+  },
   merkmale: { titel: 'Bärte, Brillen, Gesichtsformen, Haut- und Haartöne', spalten: 7, breite: 150 },
   epochen: { titel: 'Kleidung nach Epoche und Stand', spalten: 6, breite: 170 },
   kronen: { titel: 'Rangkronen', spalten: 5, breite: 200 },
@@ -221,6 +226,35 @@ function kacheln({ gruppen, raster }) {
             return bild(portrait(s.appearance, 35));
           });
       }
+      normal();
+    },
+    peruecken() {
+      const [a] = LEUTE[1];
+      const adel = (jahr, look, estate = 'gentry', alter = 35, art = '') =>
+        dazu(jahr + ' ' + estate + ' ' + alter + ' ' + (art || look.hair || ''), () => {
+          historisch(jahr, estate, 'm', alter, estate === 'ruler' ? 'bavaria' : 'saxony');
+          Object.assign(s.appearance, a, look);
+          return bild(portrait(s.appearance, alter, estate === 'ruler' ? histCrown26(s) : null));
+        });
+      for (const hair of ['#261f22', '#795031', '#c06f35', '#e9c950', '#a6a6a6']) adel(1690, { hair });
+      adel(1690, {}, 'ruler', 35, 'Krone');
+      for (const f of A.face) adel(1740, { face: f[0] }, 'gentry', 35, f[1]);
+      adel(1740, {}, 'ruler', 35, 'Krone');
+      for (const st of ['long', 'spiky', 'bun', 'ponytail', 'bald', 'afro'])
+        adel(1740, { styles: st }, 'gentry', 35, st);
+      for (const alter of [18, 50, 70, 85]) adel(1740, {}, 'gentry', alter);
+      adel(1740, { glasses: 'round', beard: 'mustache' }, 'gentry', 35, 'Brille, Bart');
+      adel(1740, { beard: 'full', skin: '#3d2922' }, 'gentry', 35, 'Vollbart');
+      for (const skin of ['#f8e6d6', '#75492e', '#3d2922']) adel(1740, { skin }, 'gentry', 35, skin);
+      adel(1740, { wig: 'none' }, 'gentry', 35, 'keine Perücke');
+      adel(1600, { wig: 'on' }, 'peasant', 35, 'Perücke an');
+      adel(1740, { wig: 'on' }, 'burgher', 35, 'Perücke an');
+      normal();
+      dazu('heute, Perücke an', () => {
+        s.gender = 'm';
+        Object.assign(s.appearance, a, { wig: 'on' });
+        return bild(portrait(s.appearance, 32));
+      });
       normal();
     },
     merkmale() {

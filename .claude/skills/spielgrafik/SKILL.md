@@ -28,6 +28,7 @@ node .claude/skills/spielgrafik/scripts/bilderbogen.cjs --aus <Scratchpad>/bogen
 | --- | --- |
 | `kinder` | Säugling, 4 und 10 Jahre mit allen Frisuren, Gesichtsformen, Epochen und Kronen |
 | `locken` | Wellig, Lockig, Dichte Locken in allen Farben, Altern, mit Krone, Brille, Perücke |
+| `peruecken` | Barockperücke ungepudert und gepudert, mit Krone, Brille, Bart, verschiedenen Frisuren darunter |
 | `gesichter`, `merkmale`, `frisuren` | Alter, Haut- und Haartöne, Bärte, Brillen, Gesichtsformen, alle Frisuren |
 | `epochen`, `kronen`, `jahreszeiten` | Kleidung nach Jahr und Stand, Rangkronen, Hintergründe |
 | `klein` | Porträts mit 48 px wie in Listen |
@@ -72,6 +73,9 @@ Krone werden zwischen `inHead()` und `leave()` gezeichnet, Körper und Epochenkl
 So passen Teile mit festen Koordinaten auch bei Kindern. Für Erwachsene ist `K` leer und nichts wird verschoben. Nach
 Änderungen immer die Gruppe `kinder` ansehen.
 
+**Die Perücke hat drei Ebenen:** `wigBack33` hinter dem Kopf, `wigTop33` vor der Krone, `wig32` mit den Locken über der
+Kleidung. `wigWorn33` muss dieselben Bedingungen haben wie `portraitExtrasV27` in `78-portraets-epoche.js`.
+
 **Reihenfolge der Ebenen:** Hintergrund → Haare hinten → Körper → Hals → Ohren → Gesicht → Augen → Nase → Bart → Mund →
 Schnurrbart → Haare vorne → Brille → Krone → Epochenkleidung und Falten → warmer Farbton.
 
@@ -115,11 +119,10 @@ Vorbild ist ein ruhiges, weich gemaltes Ölporträt, leicht stilisiert, nicht fo
 - Ist das Bild mit 48 px noch lesbar? Dort sehen Spieler die meisten Porträts.
 - Hell und dunkel: Passt das Bild in beide Farbschemata?
 
-Bekannte Schwächen (Stand Version 36.2), gute erste Verbesserungen:
+Bekannte Schwächen (Stand Version 36.3), gute erste Verbesserungen:
 
-1. Die gepuderte Perücke besteht aus einzelnen Kugeln, darunter ist das eigene Haar zu sehen.
-2. Bei sehr dunkler Haut haben Mund und Nase wenig Kontrast.
-3. Helle glatte Haare haben harte, dunkle Strähnen.
+1. Bei sehr dunkler Haut haben Mund und Nase wenig Kontrast.
+2. Helle glatte Haare haben harte, dunkle Strähnen.
 
 Ist eine Schwäche behoben, den Eintrag hier streichen.
 

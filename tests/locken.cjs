@@ -1,4 +1,4 @@
-// Version 36.2: Wellig, Lockig und Dichte Locken neu gezeichnet; unter der Perücke liegen sie flach an.
+// Version 36.2: Wellig, Lockig und Dichte Locken neu gezeichnet. Version 36.3: Perücke verdeckt das eigene Haar.
 const assert = require('assert');
 const { device } = require('./hilfen/geraet.cjs');
 
@@ -32,18 +32,32 @@ for (const styles of LOCKEN) {
     assert.ok(z.n < 12000, styles + ': nicht zu aufwendig (' + z.n + ' Befehle)');
     assert.ok(!/NaN|undefined/.test(z.log), styles + ' ' + age + ': gültige Werte');
   }
-  // Perücke: Locken liegen flach an wie „Sehr kurz“, Frauen und Kinder tragen keine
   assert.equal(
     zeichne({ styles, wig: 'on' }, 30, 'm').n,
     zeichne({ styles: 'buzz', wig: 'on' }, 30, 'm').n,
-    styles + ' unter der Perücke wie „Sehr kurz“',
+    styles + ': unter der Perücke nichts vom eigenen Haar',
   );
   assert.notEqual(zeichne({ styles, wig: 'none' }, 30, 'm').n, zeichne({ styles: 'buzz' }, 30, 'm').n);
 }
-assert.equal(D.run("wigWorn33({wig:'on'},30,false)"), true);
-assert.equal(D.run("wigWorn33({wig:'on'},30,true)"), false);
-assert.equal(D.run("wigWorn33({wig:'on'},10,false)"), false);
-assert.equal(D.run("wigWorn33({wig:'auto'},30,false)"), false, 'Gegenwart: keine Perücke');
+// Wer trägt eine Perücke?
+const traegt = (a, age = 30, sex = "'m'") =>
+  D.run(`{portraitSexV27=${sex};const r=wigWorn33(${JSON.stringify(a)},${age});portraitSexV27=null;r}`);
+assert.equal(traegt({ wig: 'on' }), true);
+assert.equal(traegt({ wig: 'on' }, 30, "'w'"), false, 'Frauen nicht');
+assert.equal(traegt({ wig: 'on' }, 10), false, 'Kinder nicht');
+assert.equal(traegt({ wig: 'auto' }), false, 'Gegenwart: keine Perücke');
+assert.equal(traegt({ wig: 'on', styles: 'long' }, 30, 'null'), false, 'Geschlecht aus der Frisur');
+assert.equal(traegt({ wig: 'on', styles: 'bun' }, 30, 'null'), true, 'wie in Modul 78');
+{
+  // Oberteil und Seitenlocken erscheinen immer zusammen; jede Frisur ergibt dasselbe Bild
+  const mit = zeichne({ styles: 'short', wig: 'on' }, 30, 'm');
+  assert.equal(mit.tiefe, 0);
+  assert.ok(!/NaN|undefined/.test(mit.log), 'Perücke: gültige Werte');
+  assert.ok((mit.log.match(/#ece7dc/g) || []).length >= 2, 'gepudert');
+  for (const styles of JSON.parse(D.run('JSON.stringify(APPEARANCE.styles.map(x=>x[0]))')))
+    if (!/long|bob|wavy|braids|ponytail|curl/.test(styles))
+      assert.equal(zeichne({ styles, wig: 'on' }, 30, 'm').n, mit.n, styles + ' unter der Perücke');
+}
 // Die drei Frisuren unterscheiden sich
 assert.equal(new Set(LOCKEN.map((styles) => zeichne({ styles }).n)).size, 3);
 

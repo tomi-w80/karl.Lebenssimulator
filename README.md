@@ -257,10 +257,15 @@ Alles unter „Reich“ → „Meine Herrschaft“ bzw. „Hof und Dynastie“ (
 - **Geburtsort:** Beim Start gibt es das Feld „…oder eigener Geburtsort“ (in jedem Modus). Im historischen Modus
   listet „Geburtsort“ außerdem die Städte der gewählten Herrschaft, die es im Geburtsjahr schon gab.
 
+### Version 36.3 – Barockperücke
+
+- **Die Allongeperücke neu gezeichnet:** Scheitel mit zwei Wölbungen, dahinter volles Haar und seitlich große, weich gerollte Locken bis auf den Rock. Bisher bestand sie aus einzelnen Kugeln.
+- Das eigene Haar ist darunter nicht mehr zu sehen, gleich welche Frisur. Kronen sitzen auf der Perücke. Wer sie wann trägt (Adel 1650–1790, ab 1715 gepudert, Einstellung im Aussehen), bleibt gleich.
+
 ### Version 36.2 – Locken und Wellen
 
 - **„Wellig“, „Lockig“ und „Dichte Locken“ neu gezeichnet:** lange Wellen mit Scheitel, kurze Ringellocken und ein runder Afro mit feinen Spiralen. Bisher sahen alle drei wie ein Seil um den Kopf aus.
-- Unter einer Perücke liegen diese Frisuren flach an und schauen nicht mehr seitlich heraus. Alle anderen Frisuren und der Porträtstil „Klassisch“ bleiben wie bisher.
+- Alle anderen Frisuren und der Porträtstil „Klassisch“ bleiben wie bisher.
 
 ### Version 36.1 – Kindergesichter
 
