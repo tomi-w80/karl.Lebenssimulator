@@ -338,7 +338,7 @@ async function app(browser, adresse, aus, fehler) {
     const seite = await browser.newPage({ viewport: { width: 393, height: 1500 }, serviceWorkers: 'block' });
     seite.on('pageerror', (e) => fehler.push('Startbildschirm: ' + e.message));
     await seite.goto(adresse, { waitUntil: 'load' });
-    await seite.addStyleTag({ content: '.toast,.confetti34{display:none!important}' });
+    await seite.addStyleTag({ content: '.toast,.achievement-toast,.confetti34{display:none!important}' });
     await seite.evaluate((thema) => {
       seasonOverride34 = 'sommer';
       histCreating26 = { birth: 1685, estate: 'ruler', terr: 'wernigerode', house: 'Stolberg' };
