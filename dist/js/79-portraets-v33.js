@@ -76,6 +76,12 @@ function portraitScene33(a) {
   ];
 }
 
+// Trägt die Person eine Perücke? (gleiche Bedingungen wie portraitExtrasV27 in js/78-portraets-epoche.js)
+function wigWorn33(a, age, woman) {
+  if (woman || age < 16 || a.wig === 'none') return false;
+  return a.wig === 'on' || (!!portraitDressV27 && portraitEstateV32 === 'high' && wigYear32() != null);
+}
+
 paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
   if (portraitClassic33()) return paintPortraitClassic33(a, age, rank, crownStyle);
   const canvas = document.createElement('canvas'),
@@ -103,7 +109,11 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
           : age >= 50
             ? shadeV11(a.hair, 0.17)
             : a.hair,
-    style = age < 2 ? 'buzz' : a.styles;
+    // Unter einer Perücke liegen Locken flach an, sonst quellen sie daneben heraus
+    style =
+      age < 2 || (['curl', 'afro', 'wavy'].includes(a.styles) && wigWorn33(a, age, woman))
+        ? 'buzz'
+        : a.styles;
   const sLight = shadeV11(skin, 0.22),
     sHigh = shadeV11(skin, 0.42),
     sDark = shadeV11(skin, -0.24),
@@ -461,7 +471,157 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
     }
     c.globalAlpha = 1;
   };
-  if (longHair) {
+  // ---------- Locken und Wellen (Version 36.2) ----------
+  // Eigener Zufall, damit das Gesicht davon unberührt bleibt
+  let curlSeed = hash33(a.skin + a.hair + a.styles + a.face) || 1;
+  const cr = () => {
+    curlSeed = (Math.imul(curlSeed, 1664525) + 1013904223) >>> 0;
+    return curlSeed / 4294967296;
+  };
+  // Weiche Linie durch eine Punktfolge
+  const smooth = (q, pts, start = true) => {
+    if (start) q.moveTo(pts[0][0], pts[0][1]);
+    else q.lineTo(pts[0][0], pts[0][1]);
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[Math.max(0, i - 1)],
+        p1 = pts[i],
+        p2 = pts[i + 1],
+        p3 = pts[Math.min(pts.length - 1, i + 2)];
+      q.bezierCurveTo(
+        p1[0] + (p2[0] - p0[0]) / 6,
+        p1[1] + (p2[1] - p0[1]) / 6,
+        p2[0] - (p3[0] - p1[0]) / 6,
+        p2[1] - (p3[1] - p1[1]) / 6,
+        p2[0],
+        p2[1],
+      );
+    }
+  };
+  // Schattenton der Locken: bei hellem Haar weicher, sonst wirken sie wie Draht
+  const curlDark = hLum < 95 ? hDark : mix33(hMid, hDark, hLum > 150 ? 0.38 : 0.55);
+  // Eine Ringellocke: offene Spirale mit Schatten, Grundton und schmalem Glanz
+  const ringlet = (x, y, size, rot, dir, light) => {
+    const pts = [];
+    for (let k = 0; k <= 9; k++) {
+      const ang = rot + dir * k * 0.52,
+        rad = size * (1 - k * 0.07);
+      pts.push([x + Math.cos(ang) * rad, y + Math.sin(ang) * rad * 0.92]);
+    }
+    const w = size * 0.72;
+    line(alpha33(curlDark, 0.8), w + 1.5, (q) => smooth(q, pts));
+    const tone = light < 0.5 ? mix33(hMid, hair, light * 2) : mix33(hair, hSoft, (light - 0.5) * 1.3);
+    line(tone, w, (q) => smooth(q, pts));
+    line(alpha33(hSheen, 0.2 + light * 0.4), w * 0.26, (q) => smooth(q, pts.slice(2, 6)));
+  };
+  // Licht von links oben: 0 = Schattenseite, 1 = im Licht
+  const hairLight = (x, y) => Math.max(0, Math.min(1, 1.02 - Math.hypot(x - 82, y - 22) / 105));
+  // Seitliche Bahn langer Wellen: Außen- und Innenkante mit gleich vielen Punkten vom Scheitel zur Spitze
+  const wavePanel = (side) => {
+    const px = 102 - side * 1.2,
+      X = (d) => 110 + side * d;
+    return {
+      outer: [
+        [px, 15],
+        [X(34), 19],
+        [X(58), 42],
+        [X(65), 70],
+        [X(62), 94],
+        [X(70), 118],
+        [X(64), 143],
+        [X(74), 168],
+        [X(64), 203],
+      ],
+      inner: [
+        [px, 34],
+        [X(24), 42],
+        [X(fx - 14), 58],
+        [X(fx - 3), 78],
+        [X(fx - 7), 99],
+        [X(fx + 1), 122],
+        [X(fx - 6), 147],
+        [X(fx + 4), 171],
+        [X(60), 202],
+      ],
+    };
+  };
+  if (style === 'wavy') {
+    const wavyBack = (q) => {
+      smooth(q, [
+        [110, 13],
+        [62, 24],
+        [44, 62],
+        [47, 92],
+        [39, 118],
+        [46, 144],
+        [36, 170],
+        [44, 199],
+      ]);
+      q.quadraticCurveTo(110, 208, 176, 199);
+      smooth(
+        q,
+        [
+          [176, 199],
+          [184, 170],
+          [174, 144],
+          [181, 118],
+          [173, 92],
+          [176, 62],
+          [158, 24],
+          [110, 13],
+        ],
+        false,
+      );
+      q.closePath();
+    };
+    path(
+      linear(40, 20, 180, 200, [
+        [0, hMid],
+        [0.5, hDark],
+        [1, shadeV11(hair, -0.6)],
+      ]),
+      wavyBack,
+    );
+    c.save();
+    c.beginPath();
+    wavyBack(c);
+    c.clip();
+    for (let i = 0; i < 26; i++) {
+      const x = 42 + (i / 25) * 136,
+        ph = cr() * 2;
+      c.globalAlpha = 0.25 + cr() * 0.25;
+      line(i % 3 ? hMid : hair, 1.1, (q) => {
+        q.moveTo(x, 90);
+        for (let y = 96; y <= 200; y += 6) q.lineTo(x + Math.sin(y / 11 + ph) * 3.2, y);
+      });
+    }
+    c.restore();
+  } else if (style === 'afro') {
+    // Runde Haarwolke hinter Kopf und Ohren
+    path(
+      radial(110, 78, 92, [
+        [0, hDark],
+        [0.75, hMid],
+        [1, hDark],
+      ]),
+      (q) => {
+        for (let i = 0; i <= 60; i++) {
+          const an = (i / 60) * Math.PI * 2,
+            k = 1 + Math.sin(i * 2.7) * 0.012;
+          q[i ? 'lineTo' : 'moveTo'](110 + Math.cos(an) * 77 * k, 73 + Math.sin(an) * 62 * k);
+        }
+        q.closePath();
+      },
+    );
+    for (let i = 0; i < 170; i++) {
+      const an = (i / 170) * Math.PI * 2,
+        d = 0.95 + cr() * 0.06,
+        x = 110 + Math.cos(an) * 77 * d,
+        y = 73 + Math.sin(an) * 62 * d;
+      line(alpha33(hairLight(x, y) > 0.4 ? hMid : curlDark, 0.8), 1.7, (q) =>
+        q.arc(x, y, 1.6 + cr() * 1.3, cr() * 6, cr() * 6 + 4),
+      );
+    }
+  } else if (longHair) {
     const bottom = style === 'bob' ? 152 : 200;
     const backPath = (q) => {
       q.moveTo(48, 85);
@@ -1260,46 +1420,178 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
 
   // ---------- Haare vorne ----------
   if (style !== 'bald') {
-    const curls = ['curl', 'afro', 'wavy'].includes(style);
-    if (curls) {
-      const count = style === 'afro' ? 22 : 16,
-        rad = style === 'afro' ? 19 : 13.5;
-      soft(5, alpha33(hDark, 0.55), () => {
-        for (let i = 0; i < count; i++) {
-          const t = Math.PI + (i * Math.PI) / (count - 1),
-            x = 110 + Math.cos(t) * 56,
-            y = 71 + Math.sin(t) * 46;
+    if (style === 'afro') {
+      // Dichte Locken: runde Form, natürlicher Haaransatz, viele kleine Spiralen
+      const cloud = (q) => {
+        q.moveTo(110 - fx - 3, 100);
+        q.bezierCurveTo(24, 92, 26, 12, 110, 11);
+        q.bezierCurveTo(194, 12, 196, 92, 110 + fx + 3, 100);
+        q.quadraticCurveTo(110 + fx - 5, 88, 110 + fx - 9, 70);
+        q.quadraticCurveTo(110 + 26, 50, 110, 51);
+        q.quadraticCurveTo(110 - 26, 50, 110 - fx + 9, 70);
+        q.quadraticCurveTo(110 - fx + 5, 88, 110 - fx - 3, 100);
+        q.closePath();
+      };
+      soft(7, alpha33(sDeep, 0.75), () =>
+        path(
+          radial(
+            110,
+            66,
+            98,
+            [
+              [0, mix33(hair, hSoft, 0.5)],
+              [0.5, hair],
+              [1, hDark],
+            ],
+            84,
+            28,
+            4,
+          ),
+          cloud,
+        ),
+      );
+      c.save();
+      c.beginPath();
+      cloud(c);
+      c.clip();
+      for (let i = 0; i < 300; i++) {
+        const x = 34 + cr() * 152,
+          y = 10 + cr() * 90,
+          lit = hairLight(x, y),
+          rad = 1.8 + cr() * 2.2,
+          st = cr() * 6.28;
+        line(alpha33(curlDark, 0.5), 1.3, (q) => q.arc(x, y, rad, st, st + 4.2));
+        line(alpha33(lit > 0.45 ? hSheen : hSoft, 0.14 + lit * 0.4), 0.8, (q) =>
+          q.arc(x - 0.8, y - 0.9, rad, st + 0.4, st + 2.6),
+        );
+      }
+      c.restore();
+      // Weicher, krauser Haaransatz
+      for (let i = 0; i <= 34; i++) {
+        const u = i / 34,
+          x = 110 - fx + 7 + u * (fx * 2 - 14),
+          y = 51 + Math.pow(Math.abs(u - 0.5) * 2, 2.6) * 24,
+          st = cr() * 6.28;
+        line(alpha33(hair, 0.75), 1.1, (q) => q.arc(x, y + cr() * 2, 1.6 + cr() * 1.2, st, st + 4));
+      }
+    } else if (style === 'curl') {
+      // Lockig: geschlossene Haarmasse, darauf versetzte Ringellocken vom Hinterkopf zur Stirn
+      const mass = (q) => {
+        q.moveTo(110 - fx - 1, 92);
+        q.bezierCurveTo(36, 66, 48, 14, 110, 13);
+        q.bezierCurveTo(172, 14, 184, 66, 110 + fx + 1, 92);
+        q.quadraticCurveTo(110 + fx - 4, 72, 110 + fx - 13, 62);
+        q.quadraticCurveTo(114, 46, 110 - fx + 13, 62);
+        q.quadraticCurveTo(110 - fx + 4, 72, 110 - fx - 1, 92);
+        q.closePath();
+      };
+      soft(6, alpha33(sDeep, 0.75), () =>
+        path(
+          linear(56, 14, 170, 92, [
+            [0, hMid],
+            [0.4, hair],
+            [1, hDark],
+          ]),
+          mass,
+        ),
+      );
+      // Reihen von außen nach innen; die vorderen Locken fallen unregelmäßig in die Stirn
+      const rows = [
+        [15, 62, 49, 6.4],
+        [14, 53, 39, 7],
+        [12, 43, 29, 7.2],
+        [10, 31, 19, 6.8],
+      ];
+      rows.forEach(([n, rx, ry, size], row) => {
+        // Reihenfolge mischen, damit keine gleichmäßige Schuppung entsteht
+        const order = Array.from({ length: n }, (_, i) => i).sort((p, q) => ((p * 7) % n) - ((q * 7) % n));
+        for (const i of order) {
+          const an = Math.PI * (1.02 + ((i + 0.5 * (row % 2) + (cr() - 0.5) * 0.7) / (n - 0.5)) * 0.96),
+            x = 110 + Math.cos(an) * (rx + (fx - 51) * 0.7) + (cr() - 0.5) * 5,
+            y = 66 + Math.sin(an) * ry + (cr() - 0.5) * 5;
+          ringlet(x, y, size * (0.78 + cr() * 0.5), cr() * 6.28, cr() < 0.5 ? 1 : -1, hairLight(x, y));
+        }
+      });
+      for (const side of [-1, 1])
+        for (const [dy, dx, size] of [
+          [70, 1, 6],
+          [80, 2, 5.4],
+          [89, 1, 4.4],
+        ]) {
+          const x = 110 + side * (fx + dx - 1) + (cr() - 0.5) * 3;
+          ringlet(x, dy, size, cr() * 6.28, side, hairLight(x, dy) * 0.9);
+        }
+    } else if (style === 'wavy') {
+      // Wellig: zwei Bahnen vom Scheitel, die neben dem Gesicht in Wellen herabfallen
+      for (const side of [1, -1]) {
+        const { outer, inner } = wavePanel(side),
+          panel = (q) => {
+            smooth(q, outer);
+            smooth(q, [...inner].reverse(), false);
+            q.closePath();
+          };
+        soft(6, alpha33(sDeep, 0.7), () =>
+          path(
+            linear(110, 14, 110 + side * 24, 196, [
+              [0, side < 0 ? mix33(hair, hSoft, 0.4) : hair],
+              [0.45, hair],
+              [1, hMid],
+            ]),
+            panel,
+          ),
+        );
+        c.save();
+        c.beginPath();
+        panel(c);
+        c.clip();
+        const strandAt = (u, jit) =>
+          outer.map(([x, y], i) => [
+            x + (inner[i][0] - x) * u + Math.sin(i * 1.9 + jit * 6) * 0.9,
+            y + (inner[i][1] - y) * u,
+          ]);
+        // Breite Schatten- und Lichtsträhnen, dann feine Haare
+        for (const [u, col, w, al] of [
+          [0.04, hDark, 6, 0.5],
+          [0.42, hDark, 4, 0.28],
+          [0.97, hDark, 5, 0.42],
+          [0.24, hSoft, 5, side < 0 ? 0.5 : 0.3],
+          [0.66, hSoft, 4, side < 0 ? 0.42 : 0.24],
+        ])
+          line(alpha33(col, al), w, (q) => smooth(q, strandAt(u, u)));
+        for (let i = 0; i < 26; i++) {
+          const u = (i + cr() * 0.8) / 26,
+            k = cr();
+          line(
+            alpha33(k < 0.45 ? hDark : k < 0.75 ? hSoft : hSheen, 0.16 + cr() * 0.24),
+            0.6 + cr() * 0.6,
+            (q) => smooth(q, strandAt(u, cr())),
+          );
+        }
+        // Schatten am Scheitel
+        line(alpha33(hDark, 0.55), 1.6, (q) => {
+          q.moveTo(102, 15);
+          q.quadraticCurveTo(101.5, 25, 102, 36);
+        });
+        // Glanz auf den Wellenbergen
+        for (const [d, y] of [
+          [44, 38],
+          [63, 80],
+          [62, 128],
+        ]) {
+          const x = 110 + side * d;
           ellipse(
             x,
             y,
-            rad + r() * 4,
-            rad + r() * 3,
-            radial(
-              x,
-              y,
-              rad + 6,
-              [
-                [0, hSoft],
-                [0.55, hair],
-                [1, hDark],
-              ],
-              x - 5,
-              y - 7,
-              1,
-            ),
+            15,
+            8,
+            radial(x, y, 15, [
+              [0, alpha33(hSheen, side < 0 ? 0.34 : 0.18)],
+              [1, alpha33(hSheen, 0)],
+            ]),
           );
         }
-      });
-      c.save();
-      c.globalAlpha = 0.5;
-      for (let i = 0; i < count; i++) {
-        const t = Math.PI + (i * Math.PI) / (count - 1),
-          x = 110 + Math.cos(t) * 56,
-          y = 71 + Math.sin(t) * 46;
-        line(hSheen, 1.1, (q) => q.arc(x - 1, y - 1, rad * 0.55, 3.6, 4.9));
-        line(hDark, 0.9, (q) => q.arc(x + 1, y + 1, rad * 0.6, 0.3, 1.6));
+        c.restore();
       }
-      c.restore();
     } else if (age < 2) {
       // Säugling: weicher Flaum und eine kleine Locke statt einer Haarkappe
       const fuzz = (cx, cy, rx, ry, al) => {
@@ -1455,7 +1747,7 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
       }
       c.restore();
     }
-    if (longHair) {
+    if (longHair && style !== 'wavy') {
       // Strähnen, die neben dem Gesicht herunterfallen
       c.save();
       for (const side of [-1, 1]) {

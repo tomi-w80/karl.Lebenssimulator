@@ -27,6 +27,7 @@ node .claude/skills/spielgrafik/scripts/bilderbogen.cjs --aus <Scratchpad>/bogen
 | Gruppe | Zeigt |
 | --- | --- |
 | `kinder` | Säugling, 4 und 10 Jahre mit allen Frisuren, Gesichtsformen, Epochen und Kronen |
+| `locken` | Wellig, Lockig, Dichte Locken in allen Farben, Altern, mit Krone, Brille, Perücke |
 | `gesichter`, `merkmale`, `frisuren` | Alter, Haut- und Haartöne, Bärte, Brillen, Gesichtsformen, alle Frisuren |
 | `epochen`, `kronen`, `jahreszeiten` | Kleidung nach Jahr und Stand, Rangkronen, Hintergründe |
 | `klein` | Porträts mit 48 px wie in Listen |
@@ -96,7 +97,8 @@ Vorbild ist ein ruhiges, weich gemaltes Ölporträt, leicht stilisiert, nicht fo
 - **Schattentöne** aus der Grundfarbe ableiten (`shadeV11`, `mix33`, `alpha33`), nicht Schwarz darüberlegen. So
   funktionieren alle 12 Hauttöne und 18 Haarfarben.
 - **Haare** zuerst als geschlossene Masse, dann wenige Strähnen und ein Glanzband. Einzelne gleich große Kreise in einer
-  Reihe wirken wie eine Perlenkette.
+  Reihe wirken wie eine Perlenkette. Vorbild für Locken ist `ringlet`, für fließende Strähnen `wavePanel` (Strähnen
+  laufen zwischen Außen- und Innenkante mit). Bei hellem Haar `curlDark` statt `hDark` für Schatten nehmen.
 - **Leichte Unregelmäßigkeit** statt perfekter Spiegelung bei Strähnen, Falten und Stoff.
 - **Epochen:** Kleidung muss zu Jahr und Stand passen. Grundlage sind `DRESS27` und die Beschreibungen am Dateianfang.
 - **SVG-Szenen** haben einfache, klare Flächen mit Verlauf und einem deutlichen Hauptmotiv. Farben je Jahreszeit aus
@@ -113,12 +115,11 @@ Vorbild ist ein ruhiges, weich gemaltes Ölporträt, leicht stilisiert, nicht fo
 - Ist das Bild mit 48 px noch lesbar? Dort sehen Spieler die meisten Porträts.
 - Hell und dunkel: Passt das Bild in beide Farbschemata?
 
-Bekannte Schwächen (Stand Version 36.1), gute erste Verbesserungen:
+Bekannte Schwächen (Stand Version 36.2), gute erste Verbesserungen:
 
-1. „Wellig“, „Lockig“ und „Dichte Locken“ wirken wie ein Seil um den Kopf.
-2. Die gepuderte Perücke besteht aus einzelnen Kugeln, darunter ist das eigene Haar zu sehen.
-3. Bei sehr dunkler Haut haben Mund und Nase wenig Kontrast.
-4. Helle Haare haben harte, dunkle Strähnen.
+1. Die gepuderte Perücke besteht aus einzelnen Kugeln, darunter ist das eigene Haar zu sehen.
+2. Bei sehr dunkler Haut haben Mund und Nase wenig Kontrast.
+3. Helle glatte Haare haben harte, dunkle Strähnen.
 
 Ist eine Schwäche behoben, den Eintrag hier streichen.
 

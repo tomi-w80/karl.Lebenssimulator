@@ -19,6 +19,7 @@ const GRUPPEN = {
   gesichter: { titel: 'Gesichter nach Alter (normaler Modus)', spalten: 7, breite: 150 },
   frisuren: { titel: 'Frisuren', spalten: 7, breite: 150 },
   kinder: { titel: 'Kinder: Alter, Frisuren, Gesichter, Epochen, Kronen', spalten: 8, breite: 130 },
+  locken: { titel: 'Wellig, Lockig, Dichte Locken', spalten: 6, breite: 180 },
   merkmale: { titel: 'Bärte, Brillen, Gesichtsformen, Haut- und Haartöne', spalten: 7, breite: 150 },
   epochen: { titel: 'Kleidung nach Epoche und Stand', spalten: 6, breite: 170 },
   kronen: { titel: 'Rangkronen', spalten: 5, breite: 200 },
@@ -188,6 +189,39 @@ function kacheln({ gruppen, raster }) {
       for (const alter of [1, 4, 10])
         for (const rang of [0, 1])
           dazu('Rang ' + rang + ', ' + alter, () => mensch(LEUTE[rang][0], LEUTE[rang][1], alter, rang));
+    },
+    locken() {
+      const st = ['wavy', 'curl', 'afro'];
+      const farben = ['#e9c950', '#c06f35', '#795031', '#41302b', '#a6a6a6', '#261f22'];
+      for (const x of st)
+        farben.forEach((hair, i) => {
+          const [a, g] = LEUTE[i % 4];
+          dazu(name('styles', x) + ' ' + hair, () => mensch({ ...a, hair, styles: x }, g, 30));
+        });
+      for (const x of st)
+        for (const [f] of A.face)
+          dazu(name('styles', x) + ', ' + f, () => mensch({ ...LEUTE[0][0], styles: x, face: f }, 'w', 30));
+      for (const x of st) {
+        normal();
+        for (const alter of [4, 10, 85])
+          dazu(name('styles', x) + ', ' + alter, () => mensch({ ...LEUTE[1][0], styles: x }, 'm', alter));
+        dazu(name('styles', x) + ', Brille, Bart', () =>
+          mensch({ ...LEUTE[1][0], styles: x, glasses: 'round', beard: 'full' }, 'm', 32),
+        );
+        dazu(name('styles', x) + ', Krone', () => mensch({ ...LEUTE[2][0], styles: x }, 'w', 32, 0));
+        for (const [j, g] of [
+          [1300, 'w'],
+          [1570, 'w'],
+          [1720, 'm'],
+          [1890, 'm'],
+        ])
+          dazu(name('styles', x) + ', ' + j + ' ' + g, () => {
+            historisch(j, 'gentry', g);
+            Object.assign(s.appearance, LEUTE[g === 'w' ? 0 : 1][0], { styles: x });
+            return bild(portrait(s.appearance, 35));
+          });
+      }
+      normal();
     },
     merkmale() {
       const [a, g] = LEUTE[1];

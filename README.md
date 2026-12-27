@@ -257,6 +257,11 @@ Alles unter „Reich“ → „Meine Herrschaft“ bzw. „Hof und Dynastie“ (
 - **Geburtsort:** Beim Start gibt es das Feld „…oder eigener Geburtsort“ (in jedem Modus). Im historischen Modus
   listet „Geburtsort“ außerdem die Städte der gewählten Herrschaft, die es im Geburtsjahr schon gab.
 
+### Version 36.2 – Locken und Wellen
+
+- **„Wellig“, „Lockig“ und „Dichte Locken“ neu gezeichnet:** lange Wellen mit Scheitel, kurze Ringellocken und ein runder Afro mit feinen Spiralen. Bisher sahen alle drei wie ein Seil um den Kopf aus.
+- Unter einer Perücke liegen diese Frisuren flach an und schauen nicht mehr seitlich heraus. Alle anderen Frisuren und der Porträtstil „Klassisch“ bleiben wie bisher.
+
 ### Version 36.1 – Kindergesichter
 
 - **Kinder sehen wie Kinder aus:** Säuglinge, Kleinkinder (2–5) und Schulkinder (6–13) haben eigene Proportionen – große, tiefer sitzende Augen, hohe Stirn, kleine Nase, volle Wangen, schmale Schultern. Säuglinge tragen weichen Flaum mit einer kleinen Locke.
