@@ -11,7 +11,7 @@
  * (tests/offline-modus.cjs prüft das gegen index.html).
  */
 const CACHE_PREFIX = 'lebensmanager-';
-const CACHE = CACHE_PREFIX + 'offline-v64';
+const CACHE = CACHE_PREFIX + 'offline-v65';
 
 const APP_FILES = [
   './',

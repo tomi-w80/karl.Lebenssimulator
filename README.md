@@ -257,6 +257,11 @@ Alles unter „Reich“ → „Meine Herrschaft“ bzw. „Hof und Dynastie“ (
 - **Geburtsort:** Beim Start gibt es das Feld „…oder eigener Geburtsort“ (in jedem Modus). Im historischen Modus
   listet „Geburtsort“ außerdem die Städte der gewählten Herrschaft, die es im Geburtsjahr schon gab.
 
+### Version 36.4 – Dunkle Haut
+
+- **Gesichter mit dunkler Haut haben mehr Ausdruck:** Nase, Mund und Falten sind bei „Espresso“, „Tief“ und „Kastanie“ klar zu erkennen. Lichter sind warm statt grau, die Lippen heller und rosiger, dunkle Bärte und Augenbrauen heben sich ab.
+- Die gewählten Hautfarben selbst und alle helleren Hauttöne sind unverändert.
+
 ### Version 36.3 – Barockperücke
 
 - **Die Allongeperücke neu gezeichnet:** Scheitel mit zwei Wölbungen, dahinter volles Haar und seitlich große, weich gerollte Locken bis auf den Rock. Bisher bestand sie aus einzelnen Kugeln.

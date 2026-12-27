@@ -24,6 +24,11 @@ function setPortraitStyle33(v) {
 }
 // Der Bildspeicher wird beim Umschalten geleert, daher braucht der Bild-Schlüssel keinen Stil-Vermerk.
 
+// Helligkeit 0–255
+function lum33(hex) {
+  const n = parseInt(hex.slice(1, 7), 16);
+  return 0.3 * ((n >> 16) & 255) + 0.59 * ((n >> 8) & 255) + 0.11 * (n & 255);
+}
 function mix33(h1, h2, t) {
   const p = (h) => {
     const n = parseInt(h.slice(1, 7), 16);
@@ -115,17 +120,18 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
     wigOn = wigWorn33(a, age),
     wigYear = wigOn ? (a.wig === 'on' ? wigDrawYear32() : wigYear32()) : null,
     style = age < 2 ? 'buzz' : wigOn ? 'bald' : a.styles;
-  const sLight = shadeV11(skin, 0.22),
-    sHigh = shadeV11(skin, 0.42),
+  // Dunkle Haut (0 = ab mittlerem Braun, 1 = Espresso): Dunkle Linien allein sind dort kaum zu sehen.
+  // Deshalb warme statt weißlicher Lichter, tiefere Schatten und helle Kanten an Nase, Lippen und Falten.
+  const dusk = Math.max(0, Math.min(1, (98 - lum33(skin)) / 45)),
+    sLight = mix33(shadeV11(skin, 0.22), mix33(skin, '#c07a50', 0.3), dusk),
+    sHigh = mix33(shadeV11(skin, 0.42), mix33(skin, '#eab28a', 0.55), dusk),
     sDark = shadeV11(skin, -0.24),
-    sDeep = shadeV11(skin, -0.42),
+    sDeep = shadeV11(skin, -0.42 - 0.3 * dusk),
+    sGlow = mix33(skin, '#f0b48c', 0.5),
     blush = mix33(skin, '#d0645c', 0.35),
     hDark = shadeV11(hair, -0.5),
     hMid = shadeV11(hair, -0.18),
-    hLum = (() => {
-      const n = parseInt(hair.slice(1, 7), 16);
-      return 0.3 * ((n >> 16) & 255) + 0.59 * ((n >> 8) & 255) + 0.11 * (n & 255);
-    })(),
+    hLum = lum33(hair),
     hSoft = shadeV11(hair, hLum < 95 ? 0.12 : 0.28),
     hSheen = shadeV11(hair, hLum < 95 ? 0.22 : 0.5);
 
@@ -965,6 +971,12 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
         q.moveTo(110 + side * 12, 128);
         q.quadraticCurveTo(110 + side * 22, 138, 110 + side * 20, 150);
       });
+    if (dusk)
+      for (const side of [-1, 1])
+        line(alpha33(sGlow, Math.min(0.2, fa) * dusk * (side < 0 ? 0.8 : 0.5)), 1.4, (q) => {
+          q.moveTo(110 + side * 14, 128.5);
+          q.quadraticCurveTo(110 + side * 24, 138, 110 + side * 22, 150);
+        });
   }
   if (mature)
     for (const offset of [0, 6])
@@ -990,7 +1002,8 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
   c.restore();
 
   // ---------- Augen ----------
-  const brow = a.browColor === 'auto' ? hair : a.browColor;
+  const browHair = a.browColor === 'auto' ? hair : a.browColor,
+    brow = dusk && lum33(browHair) < 75 ? shadeV11(browHair, -0.55 * dusk) : browHair;
   const eyeSpacing = K ? 25 : 24,
     sc = K ? K.eye : 1,
     ew = (a.eyeShape === 'round' ? 11.5 : a.eyeShape === 'narrow' ? 13 : 12.5) * sc,
@@ -1186,9 +1199,21 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
       q.closePath();
     },
   );
-  // Nasenflügel und Spitze
+  // Nasenflügel und Spitze; bei dunkler Haut wölbt ein warmes Licht die Flügel
+  if (dusk)
+    for (const side of [-1, 1])
+      ellipse(
+        110 + side * (nw - 1.5),
+        ny - 2,
+        3.6,
+        3.8,
+        radial(110 + side * (nw - 1.5), ny - 2.6, 3.9, [
+          [0, alpha33(sGlow, dusk * (side < 0 ? 0.6 : 0.42))],
+          [1, alpha33(sGlow, 0)],
+        ]),
+      );
   for (const side of [-1, 1])
-    line(alpha33(sDeep, (side < 0 ? 0.45 : 0.6) * soften), 1.5, (q) => {
+    line(alpha33(sDeep, ((side < 0 ? 0.45 : 0.6) + 0.25 * dusk) * soften), 1.5, (q) => {
       q.moveTo(110 + side * (nw - 2), ny - 6);
       q.quadraticCurveTo(110 + side * (nw + 2), ny - 1, 110 + side * (nw - 1.5), ny + 2.5);
     });
@@ -1208,7 +1233,7 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
       ny + 2.2,
       K ? 1.7 : 2.2,
       K ? 1 : 1.2,
-      alpha33(shadeV11(skin, -0.55), K ? 0.6 : 0.85),
+      alpha33(shadeV11(skin, -0.55 - 0.3 * dusk), K ? 0.6 : 0.85),
       null,
       1,
       side * 0.35,
@@ -1235,7 +1260,9 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
     m = (a.mouth === 'grin' ? 16 : a.mouth === 'neutral' ? 13 : 14.5) * (K ? K.mouth : 1),
     smile = a.mouth === 'neutral' ? 0 : a.mouth === 'grin' ? 4.5 : 2.8;
   const beardOn = age >= 14 && a.beard !== 'none',
-    bc = a.beardColor === 'auto' ? hair : a.beardColor,
+    beardHair = a.beardColor === 'auto' ? hair : a.beardColor,
+    // Dunkler Bart auf dunkler Haut: etwas dunkler als gewählt, damit er sich abhebt
+    bc = dusk && lum33(beardHair) < 75 ? shadeV11(beardHair, -0.5 * dusk) : beardHair,
     bDark = shadeV11(bc, -0.35),
     bSoft = shadeV11(bc, 0.25);
   if (beardOn && ['full', 'longbeard', 'stubble', 'circle', 'goatee'].includes(a.beard)) {
@@ -1307,9 +1334,15 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
   }
 
   // ---------- Mund ----------
-  const lipBase = K
+  // Bei dunkler Haut ist die Unterlippe deutlich heller und rosiger, die Oberlippe bleibt dunkler
+  const lipPlain = K
       ? mix33(shadeV11(skin, -0.12), '#c9686a', 0.34)
       : mix33(shadeV11(skin, -0.18), woman ? '#b4424e' : '#a8585a', woman ? 0.5 : 0.3),
+    lipBase = mix33(
+      lipPlain,
+      mix33(skin, woman && !K ? '#d4606a' : '#c97a6c', woman && !K ? 0.62 : K ? 0.52 : 0.5),
+      Math.min(1, dusk * 2.4), // früh voll, sonst sind Lippen und Haut bei Kastanie gleich hell
+    ),
     lipDark = shadeV11(lipBase, K ? -0.16 : -0.28),
     lipLight = shadeV11(lipBase, 0.25);
   const L = 110 - m,
@@ -1329,6 +1362,13 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
       q.closePath();
     });
   }
+  // Lichtkante über der Oberlippe
+  if (dusk)
+    line(alpha33(sGlow, 0.5 * dusk), 1.6, (q) => {
+      q.moveTo(L + m * 0.25, cy - 1.4);
+      q.bezierCurveTo(L + m * 0.5, mid - 4.6, 110 - 4, mid - 6.4, 110, mid - 4.4);
+      q.bezierCurveTo(110 + 4, mid - 6.4, R - m * 0.5, mid - 4.6, R - m * 0.25, cy - 1.4);
+    });
   // Oberlippe mit Amorbogen
   path(
     linear(0, mid - 6, 0, mid + 1, [

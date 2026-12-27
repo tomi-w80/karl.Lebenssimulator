@@ -25,6 +25,7 @@ const GRUPPEN = {
     spalten: 6,
     breite: 180,
   },
+  haut: { titel: 'Alle Hauttöne von hell nach dunkel', spalten: 6, breite: 180 },
   merkmale: { titel: 'Bärte, Brillen, Gesichtsformen, Haut- und Haartöne', spalten: 7, breite: 150 },
   epochen: { titel: 'Kleidung nach Epoche und Stand', spalten: 6, breite: 170 },
   kronen: { titel: 'Rangkronen', spalten: 5, breite: 200 },
@@ -256,6 +257,29 @@ function kacheln({ gruppen, raster }) {
         return bild(portrait(s.appearance, 32));
       });
       normal();
+    },
+    haut() {
+      const hell = (h) =>
+        [1, 3, 5].reduce((p, i, k) => p + parseInt(h.slice(i, i + 2), 16) * [0.3, 0.59, 0.11][k], 0);
+      const toene = [...A.skin].sort((x, y) => hell(y[0]) - hell(x[0]));
+      for (const [skin, n] of toene) dazu(n + ' w', () => mensch({ ...LEUTE[0][0], skin }, 'w', 30));
+      for (const [skin, n] of toene)
+        dazu(n + ' m', () => mensch({ ...LEUTE[3][0], skin, styles: 'short' }, 'm', 30));
+      for (const [skin, n] of toene.slice(-3)) {
+        for (const alter of [1, 4, 10, 50, 70, 85])
+          dazu(n + ', ' + alter, () =>
+            mensch({ ...LEUTE[2][0], skin, styles: 'curl' }, alter === 4 ? 'w' : 'm', alter),
+          );
+        for (const [x, l] of [
+          ['Breites Lächeln', { mouth: 'grin' }],
+          ['Neutral', { mouth: 'neutral', nose: 'wide' }],
+          ['Sommersprossen', { details: 'freckles' }],
+          ['Vollbart', { beard: 'full' }],
+          ['Stoppeln', { beard: 'stubble' }],
+          ['Brille, Grübchen', { glasses: 'round', details: 'dimples' }],
+        ])
+          dazu(n + ', ' + x, () => mensch({ ...LEUTE[3][0], skin, styles: 'buzz', ...l }, 'm', 32));
+      }
     },
     merkmale() {
       const [a, g] = LEUTE[1];
