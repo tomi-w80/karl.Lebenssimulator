@@ -1,9 +1,10 @@
 // Bilderbogen: zeichnet die Spielgrafik im echten Browser und legt Übersichtsbilder (PNG) ab.
 //   node .claude/skills/spielgrafik/scripts/bilderbogen.cjs --aus <Ordner> [--nur gesichter,epochen]
-//        [--vergleich <Git-Stand>] [--raster]
+//        [--vergleich <Git-Stand>] [--breite 288] [--raster]
 // --nur        nur diese Gruppen (Liste unten in GRUPPEN), ohne Angabe alle
 // --vergleich  zeichnet zusätzlich den Git-Stand (z. B. HEAD, origin/main) und zeigt alle geänderten
 //              Kacheln als Paar vorher/nachher; meldet, wie viele sich je Gruppe geändert haben
+// --breite     Kachelbreite in Pixeln, z. B. 288 für Porträts in voller Größe
 // --raster     blendet bei Porträts die Hilfslinien der festen Geometrie ein
 // Braucht Playwright mit Chromium. Ende mit Code 1, wenn etwas nicht gezeichnet werden konnte.
 const fs = require('fs');
@@ -17,6 +18,7 @@ const WURZEL = path.resolve(__dirname, '../../../..');
 const GRUPPEN = {
   gesichter: { titel: 'Gesichter nach Alter (normaler Modus)', spalten: 7, breite: 150 },
   frisuren: { titel: 'Frisuren', spalten: 7, breite: 150 },
+  kinder: { titel: 'Kinder: Alter, Frisuren, Gesichter, Epochen, Kronen', spalten: 8, breite: 130 },
   merkmale: { titel: 'Bärte, Brillen, Gesichtsformen, Haut- und Haartöne', spalten: 7, breite: 150 },
   epochen: { titel: 'Kleidung nach Epoche und Stand', spalten: 6, breite: 170 },
   kronen: { titel: 'Rangkronen', spalten: 5, breite: 200 },
@@ -35,7 +37,11 @@ function argumente() {
   while (a.length) {
     const k = a.shift();
     if (k === '--raster') o.raster = true;
-    else if (k === '--aus' && a[0]) o.aus = path.resolve(a.shift());
+    else if (k === '--breite' && Number(a[0]) > 0) {
+      const b = Number(a.shift());
+      for (const g of Object.values(GRUPPEN))
+        if (g.breite) Object.assign(g, { breite: b, spalten: Math.max(2, Math.floor(1180 / (b + 8))) });
+    } else if (k === '--aus' && a[0]) o.aus = path.resolve(a.shift());
     else if (k === '--vergleich' && a[0]) o.vergleich = a.shift();
     else if (k === '--nur' && a[0]) o.nur = a.shift().split(',');
     else ende('Unbekannte oder unvollständige Angabe: ' + k);
@@ -153,6 +159,35 @@ function kacheln({ gruppen, raster }) {
         dazu(n + ' (w)', () => mensch({ ...LEUTE[0][0], styles: st }, 'w', 30));
         dazu(n + ' (m)', () => mensch({ ...LEUTE[1][0], styles: st }, 'm', 30));
       }
+    },
+    kinder() {
+      for (const [a, g] of LEUTE)
+        for (const alter of [1, 4, 10, 18]) dazu(alter + ' Jahre, ' + g, () => mensch(a, g, alter));
+      A.styles.forEach(([st, n], i) => {
+        for (const alter of [4, 10])
+          dazu(n + ', ' + alter, () => mensch({ ...LEUTE[i % 4][0], styles: st }, LEUTE[i % 4][1], alter));
+      });
+      const [a, g] = LEUTE[0];
+      for (const alter of [4, 10]) {
+        for (const [f, n] of A.face)
+          dazu(n + ', ' + alter, () => mensch({ ...a, styles: 'swept', face: f }, g, alter));
+        for (const m of ['neutral', 'grin'])
+          dazu(m + ', ' + alter, () => mensch({ ...a, mouth: m }, g, alter));
+        dazu('Brille, ' + alter, () => mensch({ ...a, glasses: 'round', details: 'freckles' }, g, alter));
+      }
+      for (const j of [1300, 1570, 1720, 1890])
+        for (const estate of ['peasant', 'gentry'])
+          for (const alter of [4, 10])
+            dazu(j + ' ' + estate + ', ' + alter, () => {
+              const w = estate === 'gentry';
+              historisch(j, estate, w ? 'w' : 'm', alter);
+              Object.assign(s.appearance, LEUTE[w ? 0 : 1][0]);
+              return bild(portrait(s.appearance, alter));
+            });
+      normal();
+      for (const alter of [1, 4, 10])
+        for (const rang of [0, 1])
+          dazu('Rang ' + rang + ', ' + alter, () => mensch(LEUTE[rang][0], LEUTE[rang][1], alter, rang));
     },
     merkmale() {
       const [a, g] = LEUTE[1];

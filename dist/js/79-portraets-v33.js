@@ -357,19 +357,93 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
     [1, '#00000059'],
   ]);
   c.fillRect(0, 0, 220, 220);
-  // Schlagschatten der Figur
-  ellipse(122, 214, 104, 26, '#0000002e');
 
   // ---------- Geometrie ----------
-  const top = baby ? 31 : 25,
-    eyeY = baby ? 100 : 96,
-    chin = baby ? 164 : 174,
+  // Kinder (bis 13) haben eigene Proportionen: hohe Stirn, tiefer sitzende große Augen, kleine Nase, volle
+  // Wangen, kurzes Kinn. Kopf und Körper werden als Ganzes verkleinert, damit Kleidung nach Epoche und
+  // Kronen (feste Koordinaten) weiter passen. head/body: [Maßstab x, Maßstab y, Höhe des Halsansatzes].
+  const K = !child
+    ? null
+    : age < 2
+      ? {
+          head: [0.95, 0.95, 192],
+          body: [0.66, 0.72],
+          top: 32,
+          eyeY: 115,
+          chin: 169,
+          cheek: 7,
+          eye: 1.26,
+          nose: 0.62,
+          noseY: 131,
+          mouth: 0.64,
+          mouthY: 146,
+          brow: 0.4,
+          shade: 0.4,
+        }
+      : baby
+        ? {
+            head: [0.95, 0.95, 189],
+            body: [0.72, 0.8],
+            top: 28,
+            eyeY: 111,
+            chin: 169,
+            cheek: 5,
+            eye: 1.22,
+            nose: 0.68,
+            noseY: 129,
+            mouth: 0.74,
+            mouthY: 145.5,
+            brow: 0.55,
+            shade: 0.5,
+          }
+        : {
+            head: [0.94, 0.94, 184],
+            body: [0.82, 0.88],
+            top: 25,
+            eyeY: 104,
+            chin: 172,
+            cheek: 2,
+            eye: 1.12,
+            nose: 0.8,
+            noseY: 127,
+            mouth: 0.86,
+            mouthY: 147,
+            brow: 0.75,
+            shade: 0.68,
+          };
+  const inHead = () => {
+      if (!K) return;
+      c.save();
+      c.translate(110, K.head[2]);
+      c.scale(K.head[0], K.head[1]);
+      c.translate(-110, -177);
+    },
+    inBody = () => {
+      if (!K) return;
+      c.save();
+      c.translate(110, 220);
+      c.scale(K.body[0], K.body[1]);
+      c.translate(-110, -220);
+    },
+    leave = () => {
+      if (K) c.restore();
+    },
+    soften = K ? K.shade : 1;
+  const top = K ? K.top : 25,
+    eyeY = K ? K.eyeY : 96,
+    chin = K ? K.chin : 174,
     wide = { round: 57, square: 54, long: 46, heart: 54, oval: 51 }[a.face] || 51;
-  const fx = baby ? wide + 3 : wide,
+  const fx = K ? Math.min(58, wide + K.cheek) : wide,
     jaw = a.face === 'square' ? 42 : a.face === 'heart' ? 28 : a.face === 'round' ? 40 : 34;
   const longHair = ['long', 'bob', 'wavy', 'braids', 'ponytail'].includes(style);
 
+  // Schlagschatten der Figur
+  inBody();
+  ellipse(122, 214, 104, 26, '#0000002e');
+  leave();
+
   // ---------- Haare hinten ----------
+  inHead();
   const strands = (x0, y0, x1, y1, n, spread, colors, width = 0.8, bend = 10) => {
     for (let i = 0; i < n; i++) {
       const t = n === 1 ? 0.5 : i / (n - 1),
@@ -469,7 +543,10 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
     strands(156, 70, 178, 172, 10, 12, [hDark, hSoft], 0.9, 8);
   }
 
+  leave();
+
   // ---------- Körper und Kleidung ----------
+  inBody();
   const body = (q) => {
     q.moveTo(15, 220);
     q.bezierCurveTo(21, 190, 43, 182, 89, 177);
@@ -556,19 +633,23 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
       q.quadraticCurveTo(110, 172, 114, 166);
     });
 
+  leave();
+  inHead();
+
   // ---------- Ohren ----------
   for (const side of [-1, 1]) {
-    const x = 110 + side * fx;
+    const x = 110 + side * fx,
+      earY = K ? eyeY + 9 : 110;
     ellipse(
       x + side * 1,
-      110,
+      earY,
       9.5,
       17,
       linear(
         x - 8,
-        94,
+        earY - 16,
         x + 8,
-        126,
+        earY + 16,
         side < 0
           ? [
               [0, sLight],
@@ -583,15 +664,25 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
       ),
     );
     line(alpha33(sDeep, 0.6), 1.4, (q) => {
-      q.moveTo(x + side * 4, 98);
-      q.quadraticCurveTo(x + side * 8, 110, x + side * 3, 122);
+      q.moveTo(x + side * 4, earY - 12);
+      q.quadraticCurveTo(x + side * 8, earY, x + side * 3, earY + 12);
     });
-    ellipse(x + side * 1.5, 112, 3, 6, alpha33(sDeep, 0.45));
+    ellipse(x + side * 1.5, earY + 2, 3, 6, alpha33(sDeep, 0.45));
   }
 
   // ---------- Gesicht ----------
   const facePath = (q) => {
     q.moveTo(110, top);
+    if (K) {
+      // Runde Wangen und kleines, weiches Kinn
+      q.bezierCurveTo(76, top - 5, 110 - fx - 5, 60, 110 - fx, 94);
+      q.bezierCurveTo(110 - fx - 1, eyeY + 22, 110 - jaw - 9, chin - 9, 110 - jaw * 0.45, chin - 2);
+      q.quadraticCurveTo(110, chin + 4, 110 + jaw * 0.45, chin - 2);
+      q.bezierCurveTo(110 + jaw + 9, chin - 9, 110 + fx + 1, eyeY + 22, 110 + fx, 94);
+      q.bezierCurveTo(110 + fx + 5, 60, 144, top - 5, 110, top);
+      q.closePath();
+      return;
+    }
     q.bezierCurveTo(78, top - 5, 110 - fx - 5, 58, 110 - fx, 89);
     q.bezierCurveTo(110 - fx - 1, 124, 110 - jaw - 7, 150, 110 - jaw, 158);
     q.quadraticCurveTo(110, chin + 12, 110 + jaw, 158);
@@ -623,20 +714,20 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
   // Schattenseite rechts
   c.fillStyle = linear(104, 0, 110 + fx + 4, 0, [
     [0, alpha33(sDeep, 0)],
-    [0.55, alpha33(sDeep, 0.18)],
-    [1, alpha33(sDeep, 0.5)],
+    [0.55, alpha33(sDeep, 0.18 * soften)],
+    [1, alpha33(sDeep, 0.5 * soften)],
   ]);
   c.fillRect(100, 0, 120, 220);
   // Schläfen und Kieferkante
   for (const side of [-1, 1])
-    ellipse(110 + side * (fx - 4), 78, 12, 22, alpha33(sDeep, side < 0 ? 0.1 : 0.2));
+    ellipse(110 + side * (fx - 4), 78, 12, 22, alpha33(sDeep, (side < 0 ? 0.1 : 0.2) * soften));
   ellipse(
     110,
     chin + 6,
     jaw + 10,
     14,
     radial(110, chin + 4, jaw + 12, [
-      [0, alpha33(sDeep, 0.35)],
+      [0, alpha33(sDeep, 0.35 * soften)],
       [1, alpha33(sDeep, 0)],
     ]),
   );
@@ -675,17 +766,18 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
     ]),
   );
   // Wangenröte
-  const cheekA = baby ? 0.45 : woman ? 0.32 : 0.2;
+  const cheekA = K ? (baby ? 0.5 : 0.38) : woman ? 0.32 : 0.2,
+    cheekY = K ? eyeY + 23 : 124;
   for (const [x, aMul] of [
     [80, 1],
     [140, 0.8],
   ])
     ellipse(
       x,
-      124,
+      cheekY,
       22,
       15,
-      radial(x, 124, 23, [
+      radial(x, cheekY, 23, [
         [0, alpha33(blush, cheekA * aMul)],
         [1, alpha33(blush, 0)],
       ]),
@@ -698,7 +790,7 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
       19,
       12,
       radial(110 + side * 24, eyeY - 2, 20, [
-        [0, alpha33(sDeep, side < 0 ? 0.16 : 0.24)],
+        [0, alpha33(sDeep, (side < 0 ? 0.16 : 0.24) * soften)],
         [1, alpha33(sDeep, 0)],
       ]),
     );
@@ -727,19 +819,19 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
   if (a.details === 'freckles') {
     for (let i = 0; i < 46; i++) {
       const x = 74 + r() * 72,
-        y = 104 + r() * 22 - Math.abs(x - 110) * 0.08;
+        y = (K ? eyeY + 10 : 104) + r() * (K ? 18 : 22) - Math.abs(x - 110) * 0.08;
       ellipse(x, y, 0.5 + r() * 0.8, 0.5 + r() * 0.6, alpha33(shadeV11(skin, -0.5), 0.35 + r() * 0.3));
     }
   }
-  if (a.details === 'beauty') ellipse(141, 134, 1.7, 1.6, shadeV11(skin, -0.66));
+  if (a.details === 'beauty') ellipse(141, K ? eyeY + 30 : 134, 1.7, 1.6, shadeV11(skin, -0.66));
   c.restore();
 
   // ---------- Augen ----------
   const brow = a.browColor === 'auto' ? hair : a.browColor;
-  const eyeSpacing = baby ? 22 : 24,
-    sc = baby ? 1.18 : 1,
+  const eyeSpacing = K ? 25 : 24,
+    sc = K ? K.eye : 1,
     ew = (a.eyeShape === 'round' ? 11.5 : a.eyeShape === 'narrow' ? 13 : 12.5) * sc,
-    eh = (a.eyeShape === 'round' ? 6.6 : a.eyeShape === 'narrow' ? 3.6 : 5.2) * sc;
+    eh = (a.eyeShape === 'round' ? 6.6 : a.eyeShape === 'narrow' ? 3.6 : 5.2) * sc * (K ? 1.14 : 1);
   for (const side of [-1, 1]) {
     const x = 110 + side * eyeSpacing,
       y = eyeY,
@@ -767,7 +859,7 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
       q.closePath();
     };
     // Lidfalte
-    line(alpha33(sDeep, 0.45), 1.2, (q) => {
+    line(alpha33(sDeep, K ? 0.26 : 0.45), 1.2, (q) => {
       q.moveTo(inner + side * 1, y - eh * 0.9);
       q.bezierCurveTo(
         inner + side * ew * 0.4,
@@ -836,7 +928,7 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
     ellipse(x + ir * 0.35, iy + ir * 0.32, ir * 0.1, ir * 0.1, '#ffffff99');
     // Wimpernlinie oben, untere Lidkante, Tränenkarunkel
     const lash = shadeV11(hair, -0.7);
-    line(lash, woman ? 2.1 : 1.6, (q) => {
+    line(lash, K ? 1.5 : woman ? 2.1 : 1.6, (q) => {
       q.moveTo(inner, y + 0.3);
       q.bezierCurveTo(
         inner + side * ew * 0.4,
@@ -874,16 +966,18 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
       });
     // Augenbrauen aus einzelnen Härchen
     if (a.brows !== 'none') {
-      const thick = { soft: 1, straight: 0.95, arched: 0.95, thick: 1.6, fine: 0.55 }[a.brows] || 1,
+      const thick =
+          ({ soft: 1, straight: 0.95, arched: 0.95, thick: 1.6, fine: 0.55 }[a.brows] || 1) *
+          (K ? K.brow : 1),
         lift = a.brows === 'arched' ? 9 : a.brows === 'straight' ? 1 : 5,
-        by0 = y - 15 - (baby ? 2 : 0);
+        by0 = y - (K ? 15 + (K.eye - 1) * 14 : 15);
       const at = (t) => {
         const bx = x - side * 15 + side * 30 * t;
         const curve = Math.sin(Math.min(1, t * 1.25) * Math.PI) * lift * (t < 0.8 ? 1 : 0.8);
         return [bx, by0 + (side < 0 ? 1 : 0) - curve + t * 2];
       };
       c.save();
-      c.globalAlpha = 0.45;
+      c.globalAlpha = K ? 0.35 : 0.45;
       line(alpha33(brow, 0.6), 3.2 * thick, (q) => {
         const p0 = at(0.04);
         q.moveTo(p0[0], p0[1]);
@@ -892,7 +986,7 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
           q.lineTo(p[0], p[1]);
         }
       });
-      c.globalAlpha = 0.85;
+      c.globalAlpha = K ? 0.35 + K.brow * 0.5 : 0.85;
       const count = Math.round(26 * thick + 8);
       for (let i = 0; i < count; i++) {
         const t = i / count,
@@ -909,28 +1003,29 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
   }
 
   // ---------- Nase ----------
-  const nw = (a.nose === 'wide' ? 10.5 : a.nose === 'small' ? 6.2 : 8.2) * (baby ? 0.75 : 1),
-    ny = (a.nose === 'long' ? 129 : 125) - (baby ? 4 : 0);
+  const nw = (a.nose === 'wide' ? 10.5 : a.nose === 'small' ? 6.2 : 8.2) * (K ? K.nose : 1),
+    ny = K ? K.noseY + (a.nose === 'long' ? 2 : 0) : a.nose === 'long' ? 129 : 125,
+    bridge = K ? eyeY + 6 : 100;
   // Nasenrücken: Licht links, Schatten rechts
-  line(alpha33(sHigh, 0.5), 3, (q) => {
-    q.moveTo(107, 100);
-    q.quadraticCurveTo(106, 114, 107, ny - 4);
+  line(alpha33(sHigh, 0.5 * soften), 3, (q) => {
+    q.moveTo(107, bridge);
+    q.quadraticCurveTo(106, K ? ny - 9 : 114, 107, ny - 4);
   });
   path(
-    linear(110, 100, 122, ny, [
+    linear(110, bridge, 122, ny, [
       [0, alpha33(sDeep, 0)],
-      [1, alpha33(sDeep, 0.42)],
+      [1, alpha33(sDeep, 0.42 * soften)],
     ]),
     (q) => {
-      q.moveTo(113, 100);
-      q.quadraticCurveTo(118, 114, 110 + nw + 1, ny - 1);
-      q.quadraticCurveTo(114, ny - 4, 111, 102);
+      q.moveTo(113, bridge);
+      q.quadraticCurveTo(K ? 114 : 118, K ? ny - 9 : 114, 110 + nw + 1, ny - 1);
+      q.quadraticCurveTo(114, ny - 4, 111, bridge + 2);
       q.closePath();
     },
   );
   // Nasenflügel und Spitze
   for (const side of [-1, 1])
-    line(alpha33(sDeep, side < 0 ? 0.45 : 0.6), 1.5, (q) => {
+    line(alpha33(sDeep, (side < 0 ? 0.45 : 0.6) * soften), 1.5, (q) => {
       q.moveTo(110 + side * (nw - 2), ny - 6);
       q.quadraticCurveTo(110 + side * (nw + 2), ny - 1, 110 + side * (nw - 1.5), ny + 2.5);
     });
@@ -948,9 +1043,9 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
     ellipse(
       110 + side * nw * 0.5,
       ny + 2.2,
-      2.2,
-      1.2,
-      alpha33(shadeV11(skin, -0.55), 0.85),
+      K ? 1.7 : 2.2,
+      K ? 1 : 1.2,
+      alpha33(shadeV11(skin, -0.55), K ? 0.6 : 0.85),
       null,
       1,
       side * 0.35,
@@ -969,12 +1064,12 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
   for (const side of [-1, 1])
     line(alpha33(sDeep, 0.18), 1, (q) => {
       q.moveTo(110 + side * 2.4, ny + 6);
-      q.lineTo(110 + side * 3.2, (baby ? 140 : 142) - 2);
+      q.lineTo(110 + side * 3.2, K ? K.mouthY - 6 : 140);
     });
 
   // ---------- Bart (unter den Lippen) ----------
-  const mid = baby ? 143 : 146,
-    m = (a.mouth === 'grin' ? 16 : a.mouth === 'neutral' ? 13 : 14.5) * (baby ? 0.8 : 1),
+  const mid = K ? K.mouthY : 146,
+    m = (a.mouth === 'grin' ? 16 : a.mouth === 'neutral' ? 13 : 14.5) * (K ? K.mouth : 1),
     smile = a.mouth === 'neutral' ? 0 : a.mouth === 'grin' ? 4.5 : 2.8;
   const beardOn = age >= 14 && a.beard !== 'none',
     bc = a.beardColor === 'auto' ? hair : a.beardColor,
@@ -1049,8 +1144,10 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
   }
 
   // ---------- Mund ----------
-  const lipBase = mix33(shadeV11(skin, -0.18), woman ? '#b4424e' : '#a8585a', woman ? 0.5 : 0.3),
-    lipDark = shadeV11(lipBase, -0.28),
+  const lipBase = K
+      ? mix33(shadeV11(skin, -0.12), '#c9686a', 0.34)
+      : mix33(shadeV11(skin, -0.18), woman ? '#b4424e' : '#a8585a', woman ? 0.5 : 0.3),
+    lipDark = shadeV11(lipBase, K ? -0.16 : -0.28),
     lipLight = shadeV11(lipBase, 0.25);
   const L = 110 - m,
     R = 110 + m,
@@ -1203,6 +1300,60 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
         line(hDark, 0.9, (q) => q.arc(x + 1, y + 1, rad * 0.6, 0.3, 1.6));
       }
       c.restore();
+    } else if (age < 2) {
+      // Säugling: weicher Flaum und eine kleine Locke statt einer Haarkappe
+      const fuzz = (cx, cy, rx, ry, al) => {
+        c.save();
+        c.translate(cx, cy);
+        c.scale(1, ry / rx);
+        ellipse(
+          0,
+          0,
+          rx,
+          rx,
+          radial(0, 0, rx, [
+            [0, alpha33(hair, al)],
+            [0.55, alpha33(hair, al * 0.75)],
+            [1, alpha33(hair, 0)],
+          ]),
+        );
+        c.restore();
+      };
+      c.save();
+      c.beginPath();
+      facePath(c);
+      c.clip();
+      fuzz(110, top - 4, 68, 46, 0.85);
+      for (const side of [-1, 1]) fuzz(110 + side * (fx + 4), 72, 20, 44, 0.6);
+      for (let i = 0; i < 130; i++) {
+        const t = -1 + r() * 2,
+          x = 110 + t * 50,
+          y = top + t * t * 24 + r() * 20;
+        c.globalAlpha = 0.12 + r() * 0.2;
+        line(r() < 0.5 ? hMid : hSoft, 0.7, (q) => {
+          q.moveTo(x, y);
+          q.quadraticCurveTo(x + t * 4, y + 1, x + t * 7, y + 6 + r() * 4);
+        });
+      }
+      c.restore();
+      // Kleine Locke am Scheitel
+      soft(1.5, alpha33(hDark, 0.35), () =>
+        path(
+          linear(104, top - 12, 124, top + 4, [
+            [0, hSoft],
+            [0.6, hair],
+            [1, hMid],
+          ]),
+          (q) => {
+            q.moveTo(100, top + 3);
+            q.bezierCurveTo(100, top - 9, 113, top - 14, 122, top - 9);
+            q.bezierCurveTo(126, top - 6, 123, top - 2, 119, top - 3);
+            q.bezierCurveTo(121, top - 7, 112, top - 6, 114, top + 3);
+            q.quadraticCurveTo(107, top + 6, 100, top + 3);
+            q.closePath();
+          },
+        ),
+      );
     } else if (style === 'buzz') {
       const capB = (q) => {
         q.moveTo(110 - fx, 84);
@@ -1213,7 +1364,7 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
         q.closePath();
       };
       c.save();
-      c.globalAlpha = baby ? 0.45 : 0.85;
+      c.globalAlpha = baby ? 0.78 : 0.85;
       path(
         linear(64, 20, 156, 80, [
           [0, hSoft],
@@ -1417,7 +1568,27 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
   // ---------- Krone, Epoche ----------
   if (Number.isInteger(rank) && rank >= 0 && rank <= 4 && typeof crownV32 === 'function')
     crownV32(c, rank, crownStyle);
-  if (typeof portraitExtrasV27 === 'function') portraitExtrasV27(c, a, age, rank);
+  leave();
+  if (typeof portraitExtrasV27 === 'function') {
+    c.save();
+    if (K) {
+      // Hohe Kragen enden bei Kindern hinter dem Kinn: nur außerhalb des Gesichts zeichnen
+      c.beginPath();
+      c.rect(0, 0, 220, 220);
+      c.translate(110, K.head[2]);
+      c.scale(K.head[0], K.head[1]);
+      c.translate(-110, -177);
+      facePath(c);
+      c.translate(110, 177);
+      c.scale(1 / K.head[0], 1 / K.head[1]);
+      c.translate(-110, -K.head[2]);
+      c.clip('evenodd');
+    }
+    inBody();
+    portraitExtrasV27(c, a, age, rank);
+    leave();
+    c.restore();
+  }
 
   // Leichter warmer Farbton über dem ganzen Bild (Ölbild-Gefühl)
   try {

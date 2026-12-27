@@ -26,6 +26,7 @@ node .claude/skills/spielgrafik/scripts/bilderbogen.cjs --aus <Scratchpad>/bogen
 
 | Gruppe | Zeigt |
 | --- | --- |
+| `kinder` | Säugling, 4 und 10 Jahre mit allen Frisuren, Gesichtsformen, Epochen und Kronen |
 | `gesichter`, `merkmale`, `frisuren` | Alter, Haut- und Haartöne, Bärte, Brillen, Gesichtsformen, alle Frisuren |
 | `epochen`, `kronen`, `jahreszeiten` | Kleidung nach Jahr und Stand, Rangkronen, Hintergründe |
 | `klein` | Porträts mit 48 px wie in Listen |
@@ -33,7 +34,8 @@ node .claude/skills/spielgrafik/scripts/bilderbogen.cjs --aus <Scratchpad>/bogen
 | `wappen`, `symbole` | Wappen (groß und klein), Flaggen, Menüsymbole hell und dunkel |
 | `app` | Startbildschirm am Handy, hell und dunkel |
 
-Ohne `--nur` werden alle Gruppen gezeichnet (rund 10 Sekunden). `--raster` blendet die Hilfslinien der Porträts ein.
+Ohne `--nur` werden alle Gruppen gezeichnet (rund 10 Sekunden). `--raster` blendet die Hilfslinien der Porträts ein,
+`--breite 288` zeigt Porträts in voller Größe.
 Zeilen mit `FEHLER` und Ende-Code 1 heißen: Etwas ließ sich nicht zeichnen. `portrait()` fängt Zeichenfehler ab und
 zeigt still das alte CSS-Porträt; im Spiel fällt das kaum auf, hier wird es gemeldet.
 Der Vergleich betrachtet das erzeugte Bild oder SVG. Reine Änderungen in `style.css` zählt er nicht, dafür die Bilder
@@ -59,10 +61,15 @@ Viele Funktionen werden in späteren Dateien erweitert (`const xBase = x; x = fu
 
 ## Feste Regeln für Porträts
 
-**Geometrie nicht verschieben.** Gezeichnet wird in 220 × 220 Einheiten, Mitte x = 110. Augen y ≈ 96 (Kleinkind 100),
-Kinn y ≈ 174 (Kleinkind 164), Schultern ab y ≈ 177, Scheitel y ≈ 25, Kronenband y ≈ 50. Kronen, Perücken, Kragen,
+**Geometrie nicht verschieben.** Gezeichnet wird in 220 × 220 Einheiten, Mitte x = 110. Augen y ≈ 96,
+Kinn y ≈ 174, Schultern ab y ≈ 177, Scheitel y ≈ 25, Kronenband y ≈ 50. Kronen, Perücken, Kragen,
 Falten und Brillen aus fünf Dateien verlassen sich darauf. Muss sich etwas verschieben, alle mitziehen und
 `epochen`, `kronen` und `merkmale` prüfen.
+
+**Kinder bis 13 Jahre** haben eigene Maße im Objekt `K` in `79-portraets-v33.js`, eines je Stufe (0, 4, 10). Kopf und
+Krone werden zwischen `inHead()` und `leave()` gezeichnet, Körper und Epochenkleidung zwischen `inBody()` und `leave()`.
+So passen Teile mit festen Koordinaten auch bei Kindern. Für Erwachsene ist `K` leer und nichts wird verschoben. Nach
+Änderungen immer die Gruppe `kinder` ansehen.
 
 **Reihenfolge der Ebenen:** Hintergrund → Haare hinten → Körper → Hals → Ohren → Gesicht → Augen → Nase → Bart → Mund →
 Schnurrbart → Haare vorne → Brille → Krone → Epochenkleidung und Falten → warmer Farbton.
@@ -106,13 +113,12 @@ Vorbild ist ein ruhiges, weich gemaltes Ölporträt, leicht stilisiert, nicht fo
 - Ist das Bild mit 48 px noch lesbar? Dort sehen Spieler die meisten Porträts.
 - Hell und dunkel: Passt das Bild in beide Farbschemata?
 
-Bekannte Schwächen (Stand Version 36), gute erste Verbesserungen:
+Bekannte Schwächen (Stand Version 36.1), gute erste Verbesserungen:
 
-1. Kinder von 4 und 10 Jahren sehen fast wie Erwachsene aus.
-2. „Wellig“, „Lockig“ und „Dichte Locken“ wirken wie ein Seil um den Kopf.
-3. Die gepuderte Perücke besteht aus einzelnen Kugeln, darunter ist das eigene Haar zu sehen.
-4. Bei sehr dunkler Haut haben Mund und Nase wenig Kontrast.
-5. Helle Haare haben harte, dunkle Strähnen.
+1. „Wellig“, „Lockig“ und „Dichte Locken“ wirken wie ein Seil um den Kopf.
+2. Die gepuderte Perücke besteht aus einzelnen Kugeln, darunter ist das eigene Haar zu sehen.
+3. Bei sehr dunkler Haut haben Mund und Nase wenig Kontrast.
+4. Helle Haare haben harte, dunkle Strähnen.
 
 Ist eine Schwäche behoben, den Eintrag hier streichen.
 
