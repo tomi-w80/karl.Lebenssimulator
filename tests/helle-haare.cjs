@@ -33,8 +33,8 @@ assert.equal(tief('#000000'), '#000000');
 assert.equal(tief('#ffffff'), '#ffffff');
 
 const grau = (h) => D.run(`shadeV11('${h}',-0.5)`);
-const LANG = ['long', 'bob', 'braids', 'ponytail'];
-for (const styles of ['short', 'swept', 'spiky', 'fringe', 'buzz', 'bun', 'undercut', ...LANG]) {
+const LANG = ['long', 'bob', 'braids'];
+for (const styles of ['short', 'swept', 'spiky', 'fringe', 'buzz', 'bun', 'undercut', 'ponytail', ...LANG]) {
   for (const hair of ['#f0dbab', '#261f22'])
     for (const age of [4, 10, 30]) {
       const z = zeichne({ styles, hair, beard: 'none' }, age, 'w'),
@@ -48,5 +48,6 @@ for (const styles of ['short', 'swept', 'spiky', 'fringe', 'buzz', 'bun', 'under
 // Ohren: Umriss-Ellipse 9,5 × 17
 const ohren = (styles) => (zeichne({ styles }, 30, 'w').log.match(/,9\.500,17\.000,/g) || []).length;
 for (const styles of LANG) assert.equal(ohren(styles), 0, styles + ' verdeckt die Ohren');
-for (const styles of ['short', 'bun', 'wavy']) assert.equal(ohren(styles), 2, styles + ' zeigt die Ohren');
+for (const styles of ['short', 'bun', 'wavy', 'ponytail'])
+  assert.equal(ohren(styles), 2, styles + ' zeigt die Ohren');
 console.log('PASS Helle Haare: warme Schatten, dunkles Haar wie bisher, lange Haare verdecken die Ohren.');

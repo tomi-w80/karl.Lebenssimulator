@@ -257,6 +257,13 @@ Alles unter „Reich“ → „Meine Herrschaft“ bzw. „Hof und Dynastie“ (
 - **Geburtsort:** Beim Start gibt es das Feld „…oder eigener Geburtsort“ (in jedem Modus). Im historischen Modus
   listet „Geburtsort“ außerdem die Städte der gewählten Herrschaft, die es im Geburtsjahr schon gab.
 
+### Version 36.6 – Strubbelig, Zopf, Seitenscheitel, Undercut
+
+- **Strubbelig:** viele unregelmäßige Büschel und Fransen auf der Stirn statt dreier Papierzacken.
+- **Zopf:** Die Haare sind straff nach hinten gekämmt und oben mit einem Haargummi in der Farbe der Kleidung gebunden, der Zopf fällt hinter der Schulter herab. Bisher hing zusätzlich langes Haar herunter.
+- **Seitenscheitel und Undercut:** weicher Haaransatz mit klarem Scheitel statt eckiger Spitzen; beim Undercut sind die Seiten kurz geschoren.
+- Unter einer Krone liegt das Haar an. Andere Frisuren und der Porträtstil „Klassisch“ sind unverändert.
+
 ### Version 36.5 – Helle und glatte Haare
 
 - **Helles Haar wirkt natürlich:** Blonde, graue, weiße und farbige helle Haare haben warme, weiche Schatten statt harter grauer Striche.

@@ -29,6 +29,7 @@ node .claude/skills/spielgrafik/scripts/bilderbogen.cjs --aus <Scratchpad>/bogen
 | `kinder` | Säugling, 4 und 10 Jahre mit allen Frisuren, Gesichtsformen, Epochen und Kronen |
 | `locken` | Wellig, Lockig, Dichte Locken in allen Farben, Altern, mit Krone, Brille, Perücke |
 | `peruecken` | Barockperücke ungepudert und gepudert, mit Krone, Brille, Bart, verschiedenen Frisuren darunter |
+| `schnitte` | Strubbelig, Zopf, Seitenscheitel, Undercut mit Farben, Alter, Krone, Epoche |
 | `haarfarben` | glatte Frisuren in allen Haarfarben, helles Haar in allen Schnitten und Altersstufen |
 | `haut` | alle zwölf Hauttöne; die drei dunkelsten mit Alter, Bart, Brille, Mundformen |
 | `gesichter`, `merkmale`, `frisuren` | Alter, Haut- und Haartöne, Bärte, Brillen, Gesichtsformen, alle Frisuren |
@@ -77,6 +78,9 @@ So passen Teile mit festen Koordinaten auch bei Kindern. Für Erwachsene ist `K`
 
 **Die Perücke hat drei Ebenen:** `wigBack33` hinter dem Kopf, `wigTop33` vor der Krone, `wig32` mit den Locken über der
 Kleidung. `wigWorn33` muss dieselben Bedingungen haben wie `portraitExtrasV27` in `78-portraets-epoche.js`.
+
+**Neue Schnitte:** Vorbild ist der Block „Schnitte mit eigenem Haaransatz“: `lay` malt die Form mit Schatten, `comb`
+zieht Strähnen darin. Bei `crowned` nichts über den Kopf hinausragen lassen.
 
 **Helles Haar:** Für glatte Frisuren `hShade` und `hFall` statt `hDark` und `hMid` nehmen, sonst vergraut Blond.
 `shadeV11` mit negativem Wert macht helle Farben grau, `deepen33` macht sie dunkler und satter.
@@ -127,11 +131,10 @@ Vorbild ist ein ruhiges, weich gemaltes Ölporträt, leicht stilisiert, nicht fo
 - Ist das Bild mit 48 px noch lesbar? Dort sehen Spieler die meisten Porträts.
 - Hell und dunkel: Passt das Bild in beide Farbschemata?
 
-Bekannte Schwächen (Stand Version 36.5), gute nächste Verbesserungen:
+Bekannte Schwächen (Stand Version 36.6), gute nächste Verbesserungen:
 
-1. Die Zacken bei „Strubbelig“ sehen aus wie eine Papierkrone.
-2. Bei „Zopf“ liegt der Zopf als blasse Fläche neben dem Kopf, und das lange Haar hängt trotzdem herunter.
-3. „Seitenscheitel“ und „Undercut“ haben spitze, eckige Ecken am Haaransatz.
+1. „Kurz“ und „Dutt“ haben einen schiefen, helmartigen Umriss ohne natürlichen Haaransatz.
+2. „Flechtfrisur“ zeigt einzelne Ovale statt geflochtener Strähnen, dahinter hängt langes Haar.
 
 Ist eine Schwäche behoben, den Eintrag hier streichen.
 

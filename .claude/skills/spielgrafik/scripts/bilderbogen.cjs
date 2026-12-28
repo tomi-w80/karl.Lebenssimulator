@@ -27,6 +27,11 @@ const GRUPPEN = {
   },
   haut: { titel: 'Alle Hauttöne von hell nach dunkel', spalten: 6, breite: 180 },
   haarfarben: { titel: 'Glatte Frisuren in allen Haarfarben, von hell nach dunkel', spalten: 6, breite: 180 },
+  schnitte: {
+    titel: 'Strubbelig, Zopf, Seitenscheitel, Undercut: Farben, Alter, Gesichter, Krone, Epoche',
+    spalten: 6,
+    breite: 180,
+  },
   merkmale: { titel: 'Bärte, Brillen, Gesichtsformen, Haut- und Haartöne', spalten: 7, breite: 150 },
   epochen: { titel: 'Kleidung nach Epoche und Stand', spalten: 6, breite: 170 },
   kronen: { titel: 'Rangkronen', spalten: 5, breite: 200 },
@@ -300,6 +305,37 @@ function kacheln({ gruppen, raster }) {
           dazu(farben[0][1] + ', ' + alter + ', ' + st, () =>
             mensch({ ...LEUTE[0][0], hair: farben[0][0], styles: st }, st === 'long' ? 'w' : 'm', alter),
           );
+    },
+    schnitte() {
+      for (const st of ['spiky', 'ponytail', 'swept', 'undercut']) {
+        const n = A.styles.find((x) => x[0] === st)[1],
+          sex = st === 'ponytail' ? 'w' : 'm';
+        for (const hair of ['#261f22', '#795031', '#f0dbab', '#c54635', '#a6a6a6'])
+          dazu(n + ' ' + hair, () => mensch({ ...LEUTE[1][0], hair, styles: st }, sex, 30));
+        dazu(n + ', dunkle Haut', () => mensch({ ...LEUTE[3][0], styles: st }, sex, 30));
+        for (const alter of [4, 10, 70])
+          dazu(n + ', ' + alter, () => mensch({ ...LEUTE[0][0], styles: st }, sex, alter));
+        for (const face of ['round', 'long'])
+          dazu(n + ', ' + face, () => mensch({ ...LEUTE[0][0], styles: st, face }, sex, 30));
+        dazu(n + ', Bart, Brille', () =>
+          mensch(
+            { ...LEUTE[1][0], styles: st, glasses: 'round', beard: sex === 'm' ? 'full' : 'none' },
+            sex,
+            30,
+          ),
+        );
+        dazu(n + ', Krone', () => {
+          s.gender = sex;
+          Object.assign(s.appearance, LEUTE[1][0], { styles: st });
+          return bild(portrait(s.appearance, 30, 0));
+        });
+        dazu(n + ', 1570', () => {
+          historisch(1570, 'gentry', sex, 30);
+          Object.assign(s.appearance, LEUTE[1][0], { styles: st });
+          return bild(portrait(s.appearance, 30));
+        });
+        normal();
+      }
     },
     merkmale() {
       const [a, g] = LEUTE[1];

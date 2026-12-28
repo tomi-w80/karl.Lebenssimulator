@@ -471,7 +471,7 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
     wide = { round: 57, square: 54, long: 46, heart: 54, oval: 51 }[a.face] || 51;
   const fx = K ? Math.min(58, wide + K.cheek) : wide,
     jaw = a.face === 'square' ? 42 : a.face === 'heart' ? 28 : a.face === 'round' ? 40 : 34;
-  const longHair = ['long', 'bob', 'wavy', 'braids', 'ponytail'].includes(style);
+  const longHair = ['long', 'bob', 'wavy', 'braids'].includes(style);
 
   // Schlagschatten der Figur
   inBody();
@@ -713,20 +713,43 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
     c.restore();
   }
   if (style === 'ponytail') {
+    // Hoch gebundener Zopf: steigt am Hinterkopf auf und fällt hinter der Schulter herab
+    const tail = (q) => {
+      q.moveTo(140, 28);
+      q.bezierCurveTo(152, 6, 188, 16, 196, 58);
+      q.bezierCurveTo(204, 98, 184, 122, 194, 152);
+      q.bezierCurveTo(196, 168, 188, 182, 176, 192);
+      q.bezierCurveTo(180, 170, 164, 152, 166, 122);
+      q.bezierCurveTo(168, 88, 164, 52, 140, 28);
+      q.closePath();
+    };
     path(
-      linear(141, 65, 196, 175, [
-        [0, hair],
-        [0.5, hFall],
+      linear(150, 20, 200, 180, [
+        [0, hFall],
+        [0.3, hSoft],
+        [0.6, hair],
         [1, hShade],
       ]),
-      (q) => {
-        q.moveTo(150, 62);
-        q.bezierCurveTo(196, 70, 196, 150, 176, 178);
-        q.bezierCurveTo(168, 150, 160, 110, 146, 80);
-        q.closePath();
-      },
+      tail,
     );
-    strands(156, 70, 178, 172, 10, 12, [hShade, hSoft], 0.9, 8);
+    c.save();
+    c.beginPath();
+    tail(c);
+    c.clip();
+    for (let i = 0; i < 26; i++) {
+      const u = i / 25,
+        k = cr();
+      line(
+        alpha33(k < 0.45 ? hShade : k < 0.75 ? hSoft : hSheen, 0.2 + cr() * 0.28),
+        0.8 + cr() * 0.7,
+        (q) => {
+          q.moveTo(141 + u * 6, 27 - u * 6);
+          q.bezierCurveTo(158 + u * 32, 48 - u * 34, 164 + u * 36, 92, 168 + u * 22, 124);
+          q.bezierCurveTo(166 + u * 22, 142, 172 + u * 24, 160, 176 + u * 6, 192);
+        },
+      );
+    }
+    c.restore();
   }
 
   leave();
@@ -1734,25 +1757,288 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
       for (let i = 0; i < 360; i++)
         ellipse(56 + r() * 108, 16 + r() * 70, 0.5, 0.5, r() < 0.5 ? hShade : hSheen);
       c.restore();
+    } else if (['spiky', 'ponytail', 'swept', 'undercut'].includes(style)) {
+      // ---------- Schnitte mit eigenem Haaransatz (Version 36.6) ----------
+      const lay = (shape) =>
+        soft(6, alpha33(sDeep, 0.7), () =>
+          path(
+            linear(56, 14, 168, 96, [
+              [0, hFall],
+              [0.3, hSoft],
+              [0.62, hair],
+              [1, hShade],
+            ]),
+            shape,
+          ),
+        );
+      // Strähnen innerhalb der Form; draw(q, t) zeichnet eine Strähne, t läuft von 0 bis 1
+      const comb = (shape, n, draw) => {
+        c.save();
+        c.beginPath();
+        shape(c);
+        c.clip();
+        for (let i = 0; i < n; i++) {
+          const k = cr(),
+            al = hLum < 95 ? 0.16 + cr() * 0.24 : 0.16 + cr() * 0.22;
+          line(alpha33(k < 0.45 ? hShade : k < 0.75 ? hSoft : hSheen, al), 0.7 + cr() * 0.7, (q) =>
+            draw(q, i / (n - 1)),
+          );
+        }
+        ellipse(
+          102,
+          32,
+          36,
+          11,
+          radial(102, 32, 38, [
+            [0, alpha33(hSheen, 0.24)],
+            [1, alpha33(hSheen, 0)],
+          ]),
+          null,
+          1,
+          -0.12,
+        );
+        c.restore();
+      };
+      const j = (n) => (cr() - 0.5) * n,
+        crowned = Number.isInteger(rank);
+      // Vom Scheitel (links) nach rechts über die Stirn und links zur Schläfe
+      const sidePart = (shape, side, low) => {
+        comb(shape, 54, (q, u) => {
+          q.moveTo(85 + u * 7, 40 - u * 26);
+          q.bezierCurveTo(
+            108 + u * 8,
+            60 - u * 50,
+            146 + u * 6,
+            60 - u * 46 + j(3),
+            110 + side,
+            low - u * 30,
+          );
+        });
+        comb(shape, 24, (q, u) => {
+          q.moveTo(85 + u * 7, 40 - u * 26);
+          q.quadraticCurveTo(74 - u * 8, 46 - u * 26 + j(3), 110 - side, low - u * 34);
+        });
+        line(alpha33(hShade, 0.7), 1.2, (q) => {
+          q.moveTo(85, 41);
+          q.quadraticCurveTo(86, 28, 92, 16);
+        });
+      };
+      if (style === 'swept') {
+        const shape = (q) => {
+          q.moveTo(110 - fx - 2, 94);
+          q.bezierCurveTo(44, 50, 56, 14, 106, 13);
+          q.bezierCurveTo(162, 9, 182, 46, 110 + fx + 2, 93);
+          q.bezierCurveTo(110 + fx - 2, 80, 110 + fx - 4, 68, 110 + fx - 15, 62);
+          q.bezierCurveTo(132, 57, 102, 62, 85, 41);
+          q.bezierCurveTo(82, 52, 110 - fx + 9, 56, 110 - fx + 5, 74);
+          q.quadraticCurveTo(110 - fx + 2, 85, 110 - fx - 2, 94);
+          q.closePath();
+        };
+        lay(shape);
+        sidePart(shape, fx + 2, 92);
+      } else if (style === 'undercut') {
+        // Rasierte Seiten: Haut scheint durch, kurze Stoppeln; nicht über den Kopf hinaus
+        c.save();
+        c.beginPath();
+        facePath(c);
+        c.clip();
+        for (const side of [-1, 1]) {
+          const X = (d) => 110 + side * d,
+            shaved = (q) => {
+              q.moveTo(X(fx + 1.5), 95);
+              q.bezierCurveTo(X(fx + 7), 66, X(fx + 3), 46, X(44), 34);
+              q.lineTo(X(30), 52);
+              q.bezierCurveTo(X(fx - 11), 58, X(fx - 6), 72, X(fx - 5), 80);
+              q.quadraticCurveTo(X(fx - 2), 88, X(fx + 1.5), 95);
+              q.closePath();
+            };
+          path(
+            linear(0, 40, 0, 96, [
+              [0, alpha33(mix33(hair, hShade, 0.5), 0.8)],
+              [1, alpha33(mix33(hair, hShade, 0.5), 0.28)],
+            ]),
+            shaved,
+          );
+          c.save();
+          c.beginPath();
+          shaved(c);
+          c.clip();
+          for (let i = 0; i < 130; i++)
+            ellipse(X(28 + cr() * 36), 34 + cr() * 60, 0.5, 0.6, alpha33(cr() < 0.6 ? hShade : hSoft, 0.45));
+          c.restore();
+        }
+        c.restore();
+        const shape = (q) => {
+          q.moveTo(110 - fx + 1, 66);
+          q.bezierCurveTo(48, 34, 66, 10, 108, 10);
+          q.bezierCurveTo(158, 7, 178, 36, 110 + fx + 1, 70);
+          q.bezierCurveTo(110 + fx - 6, 66, 110 + fx - 10, 62, 110 + fx - 20, 60);
+          q.bezierCurveTo(126, 58, 102, 60, 85, 41);
+          q.bezierCurveTo(82, 50, 76, 56, 110 - fx + 1, 66);
+          q.closePath();
+        };
+        lay(shape);
+        sidePart(shape, fx + 1, 68);
+      } else if (style === 'ponytail') {
+        // Straff nach hinten gekämmt, Haargummi oben am Hinterkopf
+        const shape = (q) => {
+          q.moveTo(110 - fx - 1, 97);
+          q.bezierCurveTo(44, 50, 58, 14, 112, 14);
+          q.bezierCurveTo(164, 13, 178, 50, 110 + fx + 1, 97);
+          q.bezierCurveTo(110 + fx - 3, 78, 110 + fx - 8, 58, 133, 48);
+          q.quadraticCurveTo(110, 40, 87, 48);
+          q.bezierCurveTo(110 - fx + 8, 58, 110 - fx + 3, 78, 110 - fx - 1, 97);
+          q.closePath();
+        };
+        lay(shape);
+        comb(shape, 80, (q, u) => {
+          const v = u * 2 - 1,
+            x = 110 + v * (fx + 1),
+            y = 43 + Math.pow(Math.abs(v), 2.4) * 52;
+          q.moveTo(x, y + 2);
+          q.quadraticCurveTo(x + (144 - x) * 0.3 + v * 12, 22 + Math.abs(v) * 14 + j(3), 144, 20);
+        });
+        // Feine Härchen an den Schläfen
+        for (const side of [-1, 1])
+          for (let i = 0; i < 3; i++)
+            line(alpha33(hair, 0.55), 0.8, (q) => {
+              q.moveTo(110 + side * (fx - 6 + i), 66 + i * 5);
+              q.quadraticCurveTo(
+                110 + side * (fx - 9 + i),
+                78 + i * 5,
+                110 + side * (fx - 5 + i),
+                88 + i * 5,
+              );
+            });
+        if (!crowned)
+          ellipse(
+            145,
+            20,
+            6.5,
+            9.5,
+            linear(140, 12, 152, 28, [
+              [0, shadeV11(a.clothes, 0.25)],
+              [1, shadeV11(a.clothes, -0.35)],
+            ]),
+            null,
+            1,
+            0.75,
+          );
+      } else {
+        // Strubbelig: Büschel in verschiedenen Längen und Richtungen, vorne kurze Fransen
+        const tuft = (x, y, dir, len, w, bend, lit) => {
+          const dx = Math.cos(dir),
+            dy = Math.sin(dir),
+            tx = x + dx * len - dy * bend,
+            ty = Math.max(1.5, y + dy * len + dx * bend),
+            leaf = (q) => {
+              q.moveTo(x - dy * w, y + dx * w);
+              q.quadraticCurveTo(
+                x + dx * len * 0.55 - dy * w * 0.8,
+                y + dy * len * 0.55 + dx * w * 0.8,
+                tx,
+                ty,
+              );
+              q.quadraticCurveTo(
+                x + dx * len * 0.5 + dy * w * 0.7,
+                y + dy * len * 0.5 - dx * w * 0.7,
+                x + dy * w,
+                y - dx * w,
+              );
+              q.quadraticCurveTo(x - dx * w, y - dy * w, x - dy * w, y + dx * w);
+              q.closePath();
+            };
+          path(
+            linear(x, y, tx, ty, [
+              [0, mix33(hair, hFall, 0.5)],
+              [1, mix33(hair, lit > 0.5 ? hSoft : hShade, 0.2 + Math.abs(lit - 0.5))],
+            ]),
+            leaf,
+          );
+          for (const o of [-0.45, 0, 0.45])
+            line(alpha33(o ? hShade : hSheen, 0.3), 0.8, (q) => {
+              q.moveTo(x - dy * w * o, y + dx * w * o);
+              q.quadraticCurveTo(x + dx * len * 0.5 - dy * w * o, y + dy * len * 0.5 + dx * w * o, tx, ty);
+            });
+        };
+        const mass = (q) => {
+          q.moveTo(110 - fx - 2, 94);
+          q.bezierCurveTo(44, 52, 56, 17, 110, 16);
+          q.bezierCurveTo(166, 15, 178, 52, 110 + fx + 2, 94);
+          q.quadraticCurveTo(110 + fx - 4, 72, 110 + fx - 12, 62);
+          q.quadraticCurveTo(110, 44, 110 - fx + 12, 62);
+          q.quadraticCurveTo(110 - fx + 4, 72, 110 - fx - 2, 94);
+          q.closePath();
+        };
+        // Kranz hinter dem Deckhaar; an den Seiten kürzer, unter einer Krone liegt das Haar an
+        for (let i = 0; i < 15 && !crowned; i++) {
+          const u = i / 14,
+            dir = Math.PI * (1.1 + u * 0.8),
+            up = 0.55 + 0.45 * Math.sin(u * Math.PI);
+          tuft(
+            110 + Math.cos(dir) * (fx - 6),
+            62 + Math.sin(dir) * 38,
+            dir + (0.5 - u) * -0.5 + j(0.6),
+            (17 + cr() * 9) * up,
+            6.5,
+            j(12),
+            1 - u,
+          );
+        }
+        lay(mass);
+        comb(mass, 40, (q, u) => {
+          q.moveTo(106 + j(20), 20 + cr() * 8);
+          q.quadraticCurveTo(
+            70 + u * 80,
+            26 + j(8),
+            110 + (u * 2 - 1) * (fx + 2),
+            62 + Math.abs(u - 0.5) * 50,
+          );
+        });
+        // Büschel auf dem Kopf, von hinten nach vorne
+        for (const [row, n, rx, y] of [
+          [0, 9, 42, 34],
+          [1, 8, 36, 44],
+        ])
+          for (let i = 0; i < n; i++) {
+            const u = (i + 0.5) / n,
+              x = 110 + (u * 2 - 1) * rx;
+            tuft(
+              x,
+              y + Math.abs(u - 0.5) * 20,
+              -Math.PI / 2 + (u - 0.5) * 1.7 + j(0.9),
+              15 + cr() * 8 - row * 2,
+              6,
+              j(9),
+              1 - u + j(0.3),
+            );
+          }
+        // Fransen auf der Stirn
+        soft(3, alpha33(sDeep, 0.6), () => {
+          for (let i = 0; i < 10; i++) {
+            const u = (i + 0.5) / 10,
+              v = u * 2 - 1;
+            tuft(
+              110 + v * (fx - 9),
+              45 + v * v * 17,
+              Math.PI / 2 - v * 0.25 + 0.3 + j(0.5),
+              13 + cr() * 7,
+              5.5,
+              j(6),
+              1 - u,
+            );
+          }
+        });
+      }
     } else {
       const cap = (q) => {
         q.moveTo(110 - fx - 2, 93);
         q.bezierCurveTo(40, 44, 58, 15, 110, 16);
-        if (style === 'spiky') {
-          q.lineTo(100, 3);
-          q.lineTo(122, 18);
-          q.lineTo(142, 6);
-          q.lineTo(144, 25);
-          q.lineTo(165, 17);
-        }
         q.bezierCurveTo(184, 40, 180, 69, 110 + fx, 89);
         if (style === 'fringe') {
           q.quadraticCurveTo(143, 74, 137, 66);
           q.quadraticCurveTo(119, 86, 110, 70);
           q.quadraticCurveTo(89, 81, 74, 67);
-        } else if (style === 'swept' || style === 'undercut') {
-          q.quadraticCurveTo(151, 60, 145, 43);
-          q.quadraticCurveTo(108, 74, 72, 48);
         } else if (longHair) {
           q.quadraticCurveTo(146, 47, 114, 42);
           q.quadraticCurveTo(78, 65, 65, 88);
@@ -1776,7 +2062,7 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
       cap(c);
       c.clip();
       // Strähnen vom Scheitel aus
-      const part = style === 'swept' || style === 'undercut' ? 82 : longHair ? 112 : 104;
+      const part = longHair ? 112 : 104;
       for (let i = 0; i < 70; i++) {
         const t = i / 69,
           ex = 46 + t * 128,
@@ -1805,9 +2091,6 @@ paintPortraitV11 = function (a, age, rank = null, crownStyle = 0) {
         -0.12,
       );
       c.restore();
-      if (style === 'undercut') {
-        for (const side of [-1, 1]) ellipse(110 + side * (fx - 2), 80, 10, 16, alpha33(skin, 0.55));
-      }
       c.restore();
     }
     if (longHair && style !== 'wavy') {
